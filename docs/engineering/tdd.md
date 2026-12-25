@@ -81,6 +81,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 - Test names read as capabilities ("user can checkout with valid cart"), not as internals ("checkout calls paymentService.process").
 - Expected values in assertions are literals you can trace to the spec, not values recomputed the way the code computes them.
 - Renaming an internal function breaks nothing in the suite.
+- Only the current slice's test file runs inside the loop. The typecheck and the full suite run once, after the last slice.
 - Mocks appear only at external boundaries (the payment API, the clock) and never around your own modules.
 
 ## Where it fits

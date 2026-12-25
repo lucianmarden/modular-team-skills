@@ -33,7 +33,7 @@ Break the work into **tracer bullet** tickets strictly confined to the target mo
 <vertical-slice-rules>
 
 - Every ticket owns files inside one single module's **Owned scope** (never edit peer modules; consume external modules strictly through their frozen `Consumed` **Interface contracts** `C-xx@vN`)
-- Each slice cuts a narrow but COMPLETE path through the module's internal layers up to its **Public interface entrypoint**: vertical within the module, NOT a horizontal layer-only task
+- Each slice cuts a narrow but complete path through the module's internal layers up to its **Public interface entrypoint**: vertical within the module, not a horizontal layer-only task
 - A completed slice is verifiable on its own through the module's public seam
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring inside **Owned scope** should be done first
@@ -72,7 +72,7 @@ Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
-Do NOT close or modify any parent issue.
+Don't close or modify any parent issue.
 
 <local-ticket-template>
 

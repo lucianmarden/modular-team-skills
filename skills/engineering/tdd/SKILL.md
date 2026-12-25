@@ -36,4 +36,5 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **Check what changed, once.** Inside the loop, run only the slice's own test file. After the last slice, run the typecheck and the full test suite once. Repeat a passing check only when code it covers has changed since. A risky change (a migration, concurrency, a bug that is hard to reproduce) earns as much checking as it needs.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.

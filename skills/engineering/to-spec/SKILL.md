@@ -4,7 +4,7 @@ description: "Turn the current conversation or a cleared wayfinder map into a sp
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context (or a cleared `wayfinder:map` passed as an argument) and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+This skill takes the current conversation context (or a cleared `wayfinder:map` passed as an argument) and codebase understanding and produces a spec. Don't interview the user: the decisions were settled upstream, so synthesize what you already know.
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -32,7 +32,7 @@ The solution to the problem, from the user's perspective.
 
 ## User Stories
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+A numbered list of user stories, each in the format of:
 
 1. As an <actor>, I want a <feature>, so that <benefit>
 
@@ -40,7 +40,7 @@ A LONG, numbered list of user stories. Each user story should be in the format o
 1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
 </user-story-example>
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+Cover every actor and every distinct behaviour that was settled, including the error and edge cases that matter. Write one story per behaviour: each one becomes work to build and to verify, so don't pad the list with restatements or with behaviour nobody asked for.
 
 ## Module Partition & Ownership
 
@@ -73,10 +73,10 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - Specific interactions
 
-Do NOT include internal implementation file paths, line numbers, or internal code snippets: they go stale quickly.
+Leave out internal implementation file paths, line numbers, or internal code snippets: they go stale quickly.
 
 Exceptions:
-1. Durable module root globs (`Owned Scope`), declared `Public Interface Entrypoints`, and public `Inter-Module Interface Contracts` (`C-xx@vN`) above MUST be explicit.
+1. Durable module root globs (`Owned Scope`), declared `Public Interface Entrypoints`, and public `Inter-Module Interface Contracts` (`C-xx@vN`) above are always written out, because other modules build against them.
 2. If a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
 ## Testing Decisions

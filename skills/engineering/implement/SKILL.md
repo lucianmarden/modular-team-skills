@@ -20,7 +20,6 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 2. **Build inside Owned scope.** Call the Skill tool twice, for "module-isolation" and "tdd", driving red-green slices at pre-agreed seams strictly inside **Owned scope** (and any allowed **Shared scope policy**). Read the global-tier domain docs plus only the active module's module-tier docs, if present (`docs/agents/domain.md` says where both live).
    - If you discover that any `Consumed` or `Provided` **Interface contract** must change, stop editing across the seam and follow `module-isolation` to file an `interface-change` issue, leaving peer modules untouched.
-   - Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
 3. **Run module-level acceptance verification when closing a module.** This applies to an unsplit **Module spec** (or single-module spec) and to a closing `[module-acceptance]` ticket.
    - First list the spec's open sub-issues. If any slice, `contract-impl` or `bug` has not **landed**, stop and tell the user to `/implement` it before this one.

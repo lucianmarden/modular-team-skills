@@ -62,19 +62,19 @@ Each smell reads *what it is* -> *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, each started with a fresh context window, and aggregate the reports they return.
+Issue both sub-agent calls together, each started with a fresh context window. Some harnesses always run sub-agents in the background, so do not start step 5 until both reports have come back.
 
 **Standards sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Give a file and line for every finding. Report every hard violation, but only the five smells most worth fixing, plus a count of the rest. Skip anything tooling enforces."
 
 **Spec sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
 - The fetched contents (or paths) of the ticket, enclosing **Module spec**, and any authoritative `C-xx@vN` **Interface contracts** from the parent **Feature spec**.
-- The brief: "Report: (a) requirements or acceptance criteria the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep, including implementing unscheduled sibling tickets); (c) requirements that look implemented but where the implementation looks wrong; and (d) any mismatch between the module's public entrypoint implementation/boundary doubles and the declared `Provided` or `Consumed` Interface Contracts (`C-xx@vN`: signatures, invariants, or declared error modes), or any cross-module import bypassing a peer module's public entrypoint. Quote the spec or contract line for each finding."
+- The brief: "Report: (a) requirements or acceptance criteria the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep, including implementing unscheduled sibling tickets); (c) requirements that look implemented but where the implementation looks wrong; and (d) any mismatch between the module's public entrypoint implementation/boundary doubles and the declared `Provided` or `Consumed` Interface Contracts (`C-xx@vN`: signatures, invariants, or declared error modes), or any cross-module import bypassing a peer module's public entrypoint. Quote the spec or contract line for each finding, and give the file and line in the code that shows it."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
@@ -83,6 +83,12 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 If step 2 found deterministic owned-scope or private-import breaches, present them first under `## Module Isolation Pre-check`. Then present the two sub-agent reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis (plus pre-check breaches, if any), and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+### 6. Fix once (only when the calling skill or the user asked for fixes)
+
+A finding is a lead, not a fact: open the cited code and confirm it before changing anything. Fix the confirmed hard violations and **Spec** findings. Fix a judgement call only when the change is small and clearly better. List what you left alone and why.
+
+One round is enough. Check the fixes with the tests that cover them, and don't run this review again on its own fixes: a reviewer asked to find problems always finds some.
 
 ## Why two axes
 

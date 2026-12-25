@@ -34,7 +34,7 @@ A run has five steps, in order:
 
 1. Check for open blockers and claim the lease on the tracker (hard-stopping if the work is blocked, or if a teammate already holds the issue or its module), read the ticket and its enclosing Module Spec, lock the **owned scope**, and check out the Module integration branch (or dedicated gate branch).
 2. Drive [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams (reading global and active module-tier domain docs), routing any cross-module contract change into an `interface-change` issue instead of editing peer modules.
-3. Typecheck often, run single test files as it goes, and run the full test suite near the end.
+3. Run single test files as it goes, then the typecheck and the full test suite once after the last slice. `tdd` owns this rule.
 4. When closing out an unsplit Module Spec or a final `[module-acceptance]` ticket, run [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) in a fresh context window to verify functional stories, invariants, and error modes at the public entrypoint.
 5. Verify owned scope and claim lease, commit and run [code-review](https://aihero.dev/skills-code-review), then push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
 
@@ -76,7 +76,7 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 
 - The session opens by reading the ticket or spec and restating what it will build, rather than asking you what to build.
 - You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
-- Typechecks and single test files run repeatedly during the run, and the full suite runs once near the end.
+- Single test files run during the red-green loop, and the typecheck and full suite run once after it, not after every edit.
 - The run reaches a reviewed commit on the Module integration branch (closing intra-module slice tickets on push and marking the module PR ready on module completion) without you prompting it to carry on.
 - The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.
 

@@ -28,7 +28,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 3. **Create or check out the Module integration branch.** Run **Get the branch** for the spec (never work directly on the base branch). On GitHub, open the **Draft PR** after the first ticket merges in step 5.
 
-4. **Dispatch implementer subagents across the ready frontier.** Use a fresh **implementer subagent** (fresh context window) for each ready implementation ticket, each in its own worktree on its own branch (hold any closing `[module-acceptance]` ticket until step 7). Each implementer subagent:
+4. **Dispatch implementer subagents across the ready frontier.** Use a fresh **implementer subagent** (fresh context window) for each ready implementation ticket, each in its own worktree on its own branch (hold any closing `[module-acceptance]` ticket until step 7). When two ready tickets are likely to edit the same files, dispatch one and hold the other until it merges: they share one **Owned scope**, so worktrees only postpone the conflict. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool twice, for "module-isolation" and "tdd", building the ticket strictly inside **Owned scope**;
    - if a `Consumed` or `Provided` **Interface contract** must change, files an `interface-change` issue via `module-isolation` without touching external modules and returns `PARKED_ON_ICR: <icr-ref>`;
