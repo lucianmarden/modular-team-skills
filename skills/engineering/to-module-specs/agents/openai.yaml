@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Module Specs"
+  short_description: "Split a Feature Spec into unassigned Module Specs"
+policy:
+  allow_implicit_invocation: false

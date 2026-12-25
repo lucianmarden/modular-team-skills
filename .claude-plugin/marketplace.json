@@ -1,0 +1,25 @@
+{
+  "name": "lucianmarden",
+  "owner": {
+    "name": "lucianmarden",
+    "url": "https://github.com/lucianmarden"
+  },
+  "description": "Contract-first, module-isolated agent skills for agile engineering teams, adapted from mattpocock/skills.",
+  "plugins": [
+    {
+      "name": "modular-team-skills",
+      "source": "./",
+      "version": "1.3.2",
+      "description": "Contract-first, module-isolated agent skills for agile engineering teams (module specs, seam contracts, atomic claiming, module verification, TDD, code review).",
+      "category": "engineering",
+      "keywords": [
+        "engineering",
+        "skills",
+        "modular-architecture",
+        "tdd",
+        "code-review",
+        "grilling"
+      ]
+    }
+  ]
+}

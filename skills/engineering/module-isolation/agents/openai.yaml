@@ -1,0 +1,3 @@
+interface:
+  display_name: "Module Isolation"
+  short_description: "Enforce owned scope and contract change issues"

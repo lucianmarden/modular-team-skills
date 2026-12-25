@@ -1,0 +1,98 @@
+---
+name: to-spec
+description: "Turn the current conversation or a cleared wayfinder map into a spec with user stories, module partition, and versioned inter-module interface contracts, then publish it to the project issue tracker."
+disable-model-invocation: true
+---
+
+This skill takes the current conversation context (or a cleared `wayfinder:map` passed as an argument) and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+
+The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+
+## Process
+
+1. If the user passed a `wayfinder:map` reference, read the map's `## Decisions so far` and fetch each linked closed decision ticket so none of the settled detail is lost. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+
+2. Sketch out the module partition, any inter-module **Interface contracts** (`C-01@v1`, ...), and the seams at which you're going to test the feature. Prefer keeping cohesive work inside a single deep module; existing seams should be preferred to new ones, at the highest point possible. When multiple modules participate, verify that their **Owned scope** root globs are disjoint, dependencies form a strict DAG, and composition-root wiring is explicitly accounted for.
+
+Check with the user that the module partition, interface contracts, and test seams match their expectations.
+
+3. Write the spec using the template below, then publish it to the project issue tracker:
+   - **Single-module spec** (only one module in `Module Partition & Ownership`): apply the `ready-for-agent` triage label (unassigned for agile pull), and tell the user they can proceed to `/to-tickets` or `/implement`.
+   - **Multi-module Feature Spec** (more than one module in `Module Partition & Ownership`): apply the `feature-spec` structural label and do **not** apply `ready-for-agent` (so agents never grab the multi-module parent directly). Tell the user to run `/to-module-specs` next to publish independent, unassigned **Module specs** into the agile pull pool.
+
+<spec-template>
+
+## Problem Statement
+
+The problem that the user is facing, from the user's perspective.
+
+## Solution
+
+The solution to the problem, from the user's perspective.
+
+## User Stories
+
+A LONG, numbered list of user stories. Each user story should be in the format of:
+
+1. As an <actor>, I want a <feature>, so that <benefit>
+
+<user-story-example>
+1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
+</user-story-example>
+
+This list of user stories should be extremely extensive and cover all aspects of the feature.
+
+## Module Partition & Ownership
+
+List every module touched or introduced by this spec. Dependencies must form a strict DAG (no circular dependencies), and **Owned scope** root globs must not overlap. Also state where top-level composition-root wiring (DI, routing, startup, real cross-module E2E wiring) lives.
+
+| Module | Responsibility | Owned Scope (Root Glob) | Public Interface Entrypoint | Allowed Module Dependencies |
+| :--- | :--- | :--- | :--- | :--- |
+| `<module-a>` | ... | `packages/module-a/**` | `packages/module-a/src/index.ts` | `<module-b>` (`C-01@v1`) |
+
+- **Shared scope policy:** rules for repo-wide files such as lockfiles or migrations (or `None`).
+- **Composition root:** designated host module or closing `Composition slice`.
+
+## Inter-Module Interface Contracts
+
+Authoritative single source of truth for every cross-module seam. If this spec touches only a single module, write `None (single-module change)`. Otherwise assign each seam a stable versioned ID (`C-01@v1`, `C-02@v1`, ...):
+
+### `C-01@v1`: `<provider-module>` -> consumed by `<consumer-module(s)>`
+
+- **Public entrypoint:** `<provider public entrypoint>`
+- **Signatures & data shapes:** exact public function/method/type definitions
+- **Invariants, preconditions & postconditions:** what callers guarantee and what the provider guarantees
+- **Declared error modes:** explicit domain errors callers must handle
+
+## Implementation Decisions
+
+A list of implementation decisions that were made. This can include:
+
+- Technical clarifications from the developer
+- Architectural decisions
+- Schema changes
+- Specific interactions
+
+Do NOT include internal implementation file paths, line numbers, or internal code snippets: they go stale quickly.
+
+Exceptions:
+1. Durable module root globs (`Owned Scope`), declared `Public Interface Entrypoints`, and public `Inter-Module Interface Contracts` (`C-xx@vN`) above MUST be explicit.
+2. If a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+## Testing Decisions
+
+A list of testing decisions that were made. Include:
+
+- A description of what makes a good test (only test external behavior through public interfaces, not implementation details)
+- Which module seams will be tested and how consumed contracts are doubled during isolated module builds
+- Prior art for the tests (i.e. similar types of tests in the codebase)
+
+## Out of Scope
+
+A description of the things that are out of scope for this spec.
+
+## Further Notes
+
+Any further notes about the feature.
+
+</spec-template>

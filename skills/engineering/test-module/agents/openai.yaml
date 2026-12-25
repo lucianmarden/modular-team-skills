@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test Module"
+  short_description: "Verify a module against its spec and contracts"

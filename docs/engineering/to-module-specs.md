@@ -1,0 +1,51 @@
+## What it does
+
+`to-module-specs` splits a multi-module Feature [Spec](https://www.aihero.dev/ai-coding-dictionary/spec) into self-contained, **unassigned** **Module Specs** on your issue tracker so developers on an agile team can pull and build modules concurrently without editing each other's files.
+
+It publishes every work item unassigned by default rather than pre-assigning owners top-down, and sibling Module Specs do not block each other because each embeds its disjoint **owned scope** and tests external dependencies against versioned **interface contracts** (`C-01@v1`).
+
+## When to reach for it
+
+You invoke this by typing `/to-module-specs`, and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+
+| Where you are | What to run |
+| --- | --- |
+| A multi-module Feature Spec (`feature-spec`) is ready to fan out to an agile team | `/to-module-specs #<feature_spec>` |
+| A spec touches only one module | Skip this skill; run [to-tickets](https://aihero.dev/skills-to-tickets) or [implement](https://aihero.dev/skills-implement) directly |
+| Module seams and contracts are still unsettled | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [wayfinder](https://aihero.dev/skills-wayfinder), then [to-spec](https://aihero.dev/skills-to-spec) |
+| You pulled one Module Spec and want smaller implementation slices inside it | [to-tickets](https://aihero.dev/skills-to-tickets) against that Module Spec |
+
+## Prerequisites
+
+[setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must first configure an issue tracker for the repository. Multi-developer teams pulling concurrently across machines need a shared remote tracker (such as GitHub or GitLab) so assignee claim leases are visible in real time.
+
+## The agile pull graph: seam skeleton, module specs, composition slice
+
+Before publishing anything, `to-module-specs` checks four invariants: disjoint owned-scope root globs, an acyclic module dependency graph, matching versioned contract references (`C-xx@v1`) back to the parent Feature Spec, and explicit composition-root coverage. It also checks existing child issues first so re-running it never duplicates already-published modules.
+
+When statically typed modules import newly introduced public entrypoints directly, `to-module-specs` proposes three tiers in the unassigned pull pool:
+
+- **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly.
+- **`module-spec` (one per module, parallel)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
+- **`composition` (closing slice)**: blocked by every participating `module-spec`; once each module passes [test-module](https://aihero.dev/skills-test-module) and closes, any available developer pulls the composition slice to wire concrete modules together at the composition root.
+
+## Common questions
+
+**Why aren't consumer Module Specs blocked by provider Module Specs?**
+
+If consumer `checkout` waited for provider `billing` to finish its full internal implementation, two developers would be serialized back into a waterfall. Because the interface contract `C-01@v1` (and any `seam-skeleton` type stub) is frozen upfront, `checkout` tests against a contract-faithful boundary double inside its own owned scope while `billing` builds in parallel, and the closing `composition` slice verifies real cross-module wiring once both close.
+
+**Why leave the parent Feature Spec without `ready-for-agent` instead of stripping labels later?**
+
+Modifying or stripping labels on parent issues breaks tracker hygiene and pushes unlabelled parents into [triage](https://aihero.dev/skills-triage). Keeping `feature-spec` (without `ready-for-agent`) on the multi-module parent while placing `ready-for-agent` on leaf pull items lets [AFK](https://aihero.dev/ai-coding-dictionary/afk) runners and developers filter for unassigned leaf items cleanly.
+
+## It's working if
+
+- Every emitted Module Spec names a root glob that overlaps zero sibling Module Specs.
+- Issues land unassigned in the pull pool, with `blocked-by` edges pointing only from Module Specs to an optional `seam-skeleton`, and from the `composition` slice to the Module Specs.
+- Re-running `/to-module-specs` on the same Feature Spec skips modules that already have a `module-spec` child issue.
+- A developer opening only their pulled Module Spec has the owned scope, shared scope policy, and provided/consumed contract signatures needed to start in a fresh [session](https://www.aihero.dev/ai-coding-dictionary/session).
+
+## Where it fits
+
+`to-module-specs` is the **team fan-out step** between [to-spec](https://aihero.dev/skills-to-spec) and per-developer execution in [to-tickets](https://aihero.dev/skills-to-tickets), [implement](https://aihero.dev/skills-implement), or [implement-spec](https://aihero.dev/skills-implement-spec). For single-module work, the flow bypasses it; for multi-module work, both `/to-tickets` and `/implement-spec` refuse a `feature-spec` parent until this skill has split it. See [ask-matt](https://aihero.dev/skills-ask-matt) for the full routing map.
