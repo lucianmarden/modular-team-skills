@@ -1,5 +1,115 @@
 # mattpocock-skills
 
+## 1.4.0
+
+### Minor Changes
+
+- [`b8aea78`](https://github.com/lucianmarden/modular-team-skills/commit/b8aea78fab4364ea7975eebe05f1ffa8ad108698) - Support GitHub and local markdown only: the GitLab tracker template is gone. The tracker doc now owns one **Delivery lifecycle** (tiers, branches, Ready gate, rollback) and one set of **Claiming** operations, and every skill refers to them by name. This fixes PR lookups that errored on every call, claims that could end with two holders or none, released modules nobody could pick up, `contract-impl` issues that deadlocked their own PR, and `composition` slices that closed a Feature Spec early. A claim now covers a whole module through `module:<name>` labels, and breaking contract changes roll out as expand, migrate, contract. Re-run `/setup-matt-pocock-skills` to refresh `docs/agents/issue-tracker.md` and `docs/agents/domain.md`.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `grilling` no longer tells the agent to ask questions while its sub-agents are still exploring. Those early questions could change, or arrive in extra batches, while you were answering. Thanks to @itsramiel.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - Separate global seam domain docs (`/GLOSSARY.md`, `/docs/adr/`) from lazy module-tier internal docs (`<module-root>/docs/GLOSSARY.md`, `<module-root>/docs/adr/`) inside Owned scope, wire GitHub PR delivery with canonical Module integration branches (`feat/mod-<id>-<module>`), `contract-impl` structural routing, mandatory closing `composition` gates, cascade module lease releases, and two-tier issue closing, and decouple the 2-level `wayfinder` decision tree from the capped 3-level `feature-spec` delivery sub-issue tree. Repositories configured with an older version should re-run `/setup-matt-pocock-skills` to refresh `docs/agents/issue-tracker.md` and `docs/agents/domain.md`.
+
+### Patch Changes
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `domain-modeling` now says what happens to an ADR once the code moves on: the code stays the source of truth for what the app does, a reversal gets a new ADR that names the dropped approach, and the old ADR is deleted. The optional Status field is gone, since it went stale ([#822](https://github.com/mattpocock/skills/issues/822)). Thanks to @iKon85.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `improve-codebase-architecture` now loads `domain-modeling` at the start of the grilling loop, so the agent knows when an ADR is worth offering. Thanks to @JayYa.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `ask-matt` now says three on-ramps merge onto the main flow, matching its On-ramps list.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `domain-modeling` and `setup-matt-pocock-skills` now link to Martin Fowler's explanation of a bounded context.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `chief-of-staff` now centres on two jobs: delegate every task to a fresh subagent briefed with context pointers, relaying each result in 2 to 4 lines, and remember what it learned in the dated, commit-cited wiki. Improving the environment becomes a habit after each task rather than the first step of every message, and the schedules section and the tactical/strategic framing are gone.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `chief-of-staff` now looks for a shared wiki before starting its own. It also runs `retro` on about one in five of its subagents' sessions, the ones where something went wrong first, and acts on the findings itself, and runs `to-spec`, `to-tickets` and `implement-spec` for large chunks of work, reading each skill by relative path so they can stay user-invoked.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `chief-of-staff` relays lead with the outcome and anything the user must decide, adding detail only when it changes what they would do, in place of a fixed line count. The environment habit now runs after a task hit friction, as an offer to the user. It delegates the work rather than every task (description and opening line included): subagents do the work while questions, interviews and check-ins with the user stay in the main session.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - code-review: drop the "Under 400 words" cap from the Standards and Spec sub-agent briefs, which silently dropped findings on large diffs. Thanks @kashman001 ([#1594](https://github.com/mattpocock/skills/issues/1594)).
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `code-review` now reviews uncommitted work too: staged changes, unstaged changes and new files. Thanks to @sorcerai.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - setup-ts-deep-modules: the dependency-cruiser config now sees `import type`, so type-only deep imports no longer slip past the boundary rules, and type-only cycles aren't flagged. The verify step also explains a run that cruises 0 modules (an unsupported TypeScript version). Thanks to @trenddreamer.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `domain-modeling` glossaries now show how terms relate inside their definitions: a definition that mentions another glossary term bolds it, and the sentence says how the two relate. Thanks to @stefaneg.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - grilling: a session is done only once every fact is looked up, so an agent can no longer finish by parking unchecked facts in a "not verified" list. Thanks to @jwross24.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `handoff` documents now start with the date and time they were written, and tell the next agent to check branches, PRs and issues before acting on them. Thanks to @nbost130 and @OrenSegal.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - improve-codebase-architecture: refer to the `codebase-design` skill by name rather than as a `/codebase-design` slash command, which harnesses without one can't follow. Thanks @kashman001 ([#1595](https://github.com/mattpocock/skills/issues/1595)).
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `implement` now commits before calling `code-review`, which only diffs committed work. Review fixes go in a commit on top.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `implement` now fetches a ticket's spec along with the ticket, so it sees the test seams agreed in `to-spec`. Thanks to @fabiandistler.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - implement: ask code-review to review all commits made in this session, so it has a fixed point and doesn't stop to ask for one. Thanks @Tsury ([#1606](https://github.com/mattpocock/skills/issues/1606)).
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - implement-spec: the parent delegates all hands-on work, including debugging, to subagents, so its own context lasts the whole spec. Thanks to @jvdijk.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `implement-spec` now rewrites the PR body before marking the PR ready, instead of leaving the placeholder it opened with. Thanks to @JayYa.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `implement-spec` now comments the code review's reports on the PR before marking it ready. Thanks to @palonsorodriguez.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `implement-spec` now uses a fresh implementer subagent for each ticket and for the code-review fixes, instead of reusing an earlier implementer.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - The plugin's marketplace entry now declares its version, kept in sync with `package.json` on every release, so marketplace clients that compare versions (such as Oh My Pi's auto-update) can see new releases. Thanks to @mrpops2ko.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `perfect-docs` now requires a quick start for each mode of use, first in the navigation and shaped like a Guide.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - Add `perfect-docs`, an in-progress model-invoked skill: the target state for a library's docs site, for any language and docs tool. Learn, Guides and Reference each own one kind of fact; Learn teaches concepts in learning-graph order with a problem-first arc; Reference is hand-written with one entry per public export; and automated checks cover code examples, export coverage, cross-links, links and redirects.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `prototype`: the agent now has to read the file for its branch (`LOGIC.md` or `UI.md`) before building. It used to build from a one-line summary instead. Thanks to @MLazolatorre.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - domain-modeling: **qualify** a generic noun with the concept that owns it (**Message Action**, not **Action**) when it would mean two things in one context.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - README: show how to install one skill at a pinned commit. Thanks @docdownunder.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - Remove the **`setup-pre-commit`** skill. It sat frozen in `misc/`, and its last step staged and committed every changed file, sweeping unrelated work-in-progress into the commit. Thanks @kashman001 for reporting it ([#1597](https://github.com/mattpocock/skills/issues/1597)). Nothing replaces it. Ask your agent to set up Husky and lint-staged directly, or keep your installed copy.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - Rename the in-progress **`chief-of-staff`** skill to **`ea`**. It's reframed around what you get: an executive assistant you hand anything to, which remembers what it learns, so you never manage its context. Delegating to subagents is how it keeps that context clear. Its Delegate, Remember and After friction sections are unchanged. Invoke it as `/ea`.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `retro` now says the `writing-for-agents` style guide is for steering files, so its report to you stays in readable prose. Thanks to @Elemand3D.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `setup-matt-pocock-skills` now offers a `GLOSSARY-MAP.md` when the repo has several bounded contexts. It used to look for JavaScript workspace files. Thanks to @max-lancaster.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - setup-matt-pocock-skills: only offer to rename a `CONTEXT.md` that is a glossary, and edit a symlinked `CLAUDE.md`/`AGENTS.md` through its target. Thanks @kashman001.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - setup-matt-pocock-skills: dropped "and don't raise it" from the PR-request-surface flag line. Behaviour is unchanged, and the wording no longer trips Snyk's prompt-injection check on skills.sh.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `setup-matt-pocock-skills` no longer ends by listing which skills read the config files. The agent was guessing the list. Thanks to @mrclrchtr.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `setup-matt-pocock-skills` no longer tells the agent to edit through a symlinked `CLAUDE.md` or `AGENTS.md`, which could change a file outside the repo. Thanks @deniskern for the report.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `software-factory` now installs with `npx skills add`: its description is quoted, so strict YAML parsers no longer read the colon in it as a nested mapping and skip the skill.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - Add `software-factory`, an in-progress user-invoked reference skill: a glossary for designing a software factory (tasks, runs, runners, triggers, and the services they plug into), example tasks grouped by the problem they solve, surveys of the products that fill each slot (ticket trackers, git hosts, runners, observability platforms), and the questions that finish a design. Call it alongside a grilling session.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `tdd` names a third anti-pattern, mock drift: a boundary mock that behaves in a way the real dependency never would. Thanks @FrankTub.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - teach: only cite URLs opened this session, so lessons stop linking dead pages and invented anchors. Thanks @mxr576 ([#1599](https://github.com/mattpocock/skills/issues/1599)).
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - teach: removed the orphaned `GLOSSARY-FORMAT.md`, which nothing in the skill linked to. Thanks to @hiwigiwi.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `to-tickets` marks a ticket's Parent section as optional, so a ticket from a standalone spec or a conversation, with no parent issue, can leave it out ([#1501](https://github.com/mattpocock/skills/issues/1501)). Thanks to @t4sh.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `to-tickets` now writes the parent issue's title before its reference in a ticket's Parent section, such as `Spec title [#1](https://github.com/lucianmarden/modular-team-skills/issues/1)`, so a ticket says what it belongs to without a click ([#1494](https://github.com/mattpocock/skills/issues/1494)). Thanks to @Haltarys.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wayfinder` adds each resolved decision under the map's "Decisions so far" heading, rather than appending it to the end of the map, where it landed under "Out of scope". The tracker docs `setup-matt-pocock-skills` writes say the same. Thanks @lucasmsoares96.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wayfinder`: when no frontier tickets remain, the agent asks the user how to turn **Not yet specified** into tickets, and the map isn't done until it's empty. Thanks @guywal for the report.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `setup-matt-pocock-skills`' GitHub frontier query now reads the map's sub-issues through the API, instead of `gh issue list`, which can't scope to a map and stops at 30 issues ([#1490](https://github.com/mattpocock/skills/issues/1490)). Thanks to @mfroembgen.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wayfinder`: prototype tickets now follow the `prototype` skill. The agent used to build from wayfinder's own summary instead. Thanks to @MLazolatorre and @VladimirMarko.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wayfinder`: a research ticket always blocks a grilling ticket where its findings are discussed, so a finding is never recorded as a decision the user didn't make. Thanks @adamslowe for the report.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wizard`: the script no longer exits before printing anything on macOS terminals that don't support dim text. Thanks to @the-kwisatz-haderach.
+
+- [`6054a35`](https://github.com/lucianmarden/modular-team-skills/commit/6054a35cc891dfe1280e8981923ff9502ba68331) - `wizard` no longer writes an empty value over a saved `.env` value it can't decode, such as `"pa\$\$word"`, when Enter is pressed at its prompt: it warns and asks for the value again ([#1500](https://github.com/mattpocock/skills/issues/1500)). Thanks to @shuhuNB515.
+
 ## 1.3.2
 
 ### Patch Changes

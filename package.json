@@ -1,6 +1,6 @@
 {
   "name": "modular-team-skills",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "private": true,
   "description": "Contract-first, module-isolated agent skills for agile engineering teams, adapted from mattpocock/skills",
   "repository": {
