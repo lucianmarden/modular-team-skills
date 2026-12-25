@@ -16,7 +16,11 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Fetch the **Feature spec** the user references (or synthesize from the current conversation if a **Feature spec** was just published). An optional module filter argument restricts emission to the named module(s).
 
-Query the **Issue tracker** for any existing `module-spec`, `seam-skeleton`, or `composition` child issues (or `.scratch/<feature-slug>/modules/<module>/spec.md` files) already attached to this **Feature spec**. Skip already-published modules by default so phased or repeated runs never create duplicate **Module specs** (offer an in-place contract-version sync only if the user asks).
+Run **Claim** on the **Feature spec** (tracker doc) before reading further, so two people never split it at once, and hard-stop if someone else holds it. **Release** it when publishing is done.
+
+Query the **Issue tracker** for any existing `module-spec`, `seam-skeleton`, or `composition` child issues (or `.scratch/<feature-slug>/modules/<module>/spec.md` files) already attached to this **Feature spec**. Never publish a second issue for a module that has one, but always **reconcile the `composition`** in step 4, because a later phase adds modules it must wait for. Offer an in-place contract-version sync only if the user asks.
+
+If a `docs/<slug>-domain` PR for this feature is still open, tell the user to merge it first: developers read the shared glossary from the base branch.
 
 If the **Feature spec** touches only a single module, stop and tell the user no split is needed: they can run `/to-tickets` or `/implement` directly against that single-module spec.
 
@@ -24,12 +28,12 @@ If the **Feature spec** touches only a single module, stop and tell the user no 
 
 Before presenting the breakdown, verify against the codebase and the **Feature spec**:
 
-1. **Disjoint Owned scopes (flat Level 2 modules, no recursive sub-module nesting)**: every participating module declares a module root glob (such as `packages/billing/**`), and no two modules' **Owned scopes** overlap. Keep every **Module spec** at Level 2 directly under the **Feature spec**: never split a **Module spec** into nested sub-module specs (if a module is too large for one **Module integration branch** and PR, split it into sibling Level 2 deep modules with an explicit `C-xx@v1` contract instead).
+1. **Disjoint Owned scopes (flat Level 2 modules, no recursive sub-module nesting)**: every participating module declares a module root glob (such as `packages/billing/**`), and no two modules' **Owned scopes** overlap. Check open specs from **other** features too: if one already covers a module (`gh issue list --state open --label "module:<name>"`), tell the user, because the tracker's claim lets only one developer work in a module at a time. Keep every **Module spec** at Level 2 directly under the **Feature spec**: never split a **Module spec** into nested sub-module specs (if a module is too large for one **Module integration branch** and PR, split it into sibling Level 2 deep modules with an explicit `C-xx@v1` contract instead).
 2. **Acyclic dependency graph**: module dependencies form a strict DAG with zero cycles.
 3. **Authoritative contract versions**: every cross-module dependency maps to a numbered, versioned **Interface contract** (`C-01@v1`, `C-02@v1`, ...) in the parent **Feature spec**, with matching `Provided` and `Consumed` references.
 4. **Shared scope & Composition slice coverage**: repo-wide files (lockfiles, migrations) have an explicit **Shared scope policy**, and every multi-module **Feature spec** concludes with a mandatory **Composition slice** (`composition`) blocked by every participating **Module spec**. Even when runtime wiring already lives inside a host module, the closing **Composition slice** verifies real cross-module end-to-end integration on the base branch and serves as the single deterministic PR gate that closes the parent **Feature spec**.
 
-Check whether a **Phase 0 Seam skeleton** (`seam-skeleton`) is needed: in statically typed codebases where consumer modules import provider public entrypoints directly (rather than defining consumer-owned port interfaces), if any `C-xx@v1` introduces or changes a public entrypoint not yet present on the base branch, propose a prerequisite `seam-skeleton` issue containing **only** public entrypoint type definitions and unimplemented signature stubs.
+Check whether a **Phase 0 Seam skeleton** (`seam-skeleton`) is needed: in statically typed codebases where consumer modules import provider public entrypoints directly (rather than defining consumer-owned port interfaces), if any `C-xx@v1` introduces or changes a public entrypoint not yet present on the base branch, propose a prerequisite `seam-skeleton` issue containing **only** public entrypoint type definitions and unimplemented signature stubs. If a later phase needs new stubs after the first skeleton has closed, publish another one.
 
 ### 3. Confirm the agile pull breakdown with the user
 
@@ -47,11 +51,63 @@ Iterate on scope globs, contract pairings, or skeleton necessity until the user 
 
 Do **not** close or strip labels from the parent **Feature spec** (it keeps `feature-spec` and carries no `ready-for-agent` label).
 
-Ensure the modular labels exist first (`gh label create <name> --force` on GitHub; `glab label create` on GitLab). Then publish in dependency order so blocking edges reference real identifiers:
+Ensure the modular labels exist first, including one `module:<name>` per module (`gh label create <name> --force`). Then publish in dependency order so blocking edges reference real identifiers:
 
-1. **Seam skeleton (if approved)**: publish as a sub-issue of the **Feature spec** with labels `seam-skeleton` and `ready-for-agent`, unassigned, blockers: None (locally: `.scratch/<feature-slug>/issues/00-seam-skeleton.md` with `Kind: seam-skeleton`, `Status: ready-for-agent`, `Claimed by: none`).
-2. **Module specs**: publish one sub-issue per module under the **Feature spec** with labels `module-spec` and `ready-for-agent`, unassigned, `blocked-by` the `seam-skeleton` issue if one was created (locally: `.scratch/<feature-slug>/modules/<module-name>/spec.md` with `Kind: module-spec`, `Status: ready-for-agent`, `Claimed by: none`). Use `<module-spec-template>` below.
-3. **Composition slice (mandatory for multi-module Feature Specs)**: publish as a sub-issue of the **Feature spec** with labels `composition` and `ready-for-agent`, unassigned, `blocked-by` every participating **Module spec** (locally: `.scratch/<feature-slug>/issues/99-composition.md` with `Kind: composition`, `Status: ready-for-agent`, `Claimed by: none`).
+1. **Seam skeleton (if approved)**: publish as a sub-issue of the **Feature spec** with labels `seam-skeleton` and `ready-for-agent`, unassigned, blockers: None, plus the `module:<name>` label of each module whose entrypoint it edits. Use `<seam-skeleton-template>` below (locally: `.scratch/<feature-slug>/issues/00-seam-skeleton.md` with `Kind: seam-skeleton`, `Status: ready-for-agent`, `Claimed by: none`).
+2. **Module specs**: publish one sub-issue per module under the **Feature spec** with labels `module-spec`, `module:<name>` and `ready-for-agent`, unassigned, `blocked-by` the `seam-skeleton` issue if one was created (locally: `.scratch/<feature-slug>/modules/<module-name>/spec.md` with `Kind: module-spec`, `Status: ready-for-agent`, `Claimed by: none`). Use `<module-spec-template>` below.
+3. **Composition slice (mandatory for multi-module Feature Specs)**: make sure exactly one exists, as an unassigned sub-issue of the **Feature spec** with the `composition` label, plus `module:<name>` when its composition root sits inside a host module. Use `<composition-template>` below (locally: `.scratch/<feature-slug>/issues/99-composition.md` with `Kind: composition`, `Claimed by: none`). On **every** run, new or repeated:
+   - add a `blocked-by` edge for each **Module spec** (and each open Level 2 `interface-change`, `contract-impl` or `bug`) that it lacks;
+   - add `ready-for-agent` (locally: `Status: ready-for-agent`) only once every module in the partition table has a published **Module spec**. Until then, leave it off and tell the user which modules are missing: a `composition` that unblocks early closes the **Feature spec** early.
+
+<seam-skeleton-template>
+
+# [seam-skeleton] <feature>
+
+## Parent Feature Spec
+
+<title and #ref or path>
+
+## Entrypoints to stub
+
+- `<public interface entrypoint>` (`<module>`): `C-xx@v1` types and signatures. Every stub throws or returns the language's "not implemented" form.
+
+## Allowed paths
+
+Only the entrypoint files above, the manifests they need in order to compile, and root `GLOSSARY.md` / `docs/adr/` when this feature's shared terms land here. No business logic.
+
+## Acceptance criteria
+
+- [ ] Every contract version above is exported from its entrypoint and the repo typechecks
+- [ ] Existing tests still pass
+
+</seam-skeleton-template>
+
+<composition-template>
+
+# [composition] <feature>
+
+## Parent Feature Spec
+
+<title and #ref or path>
+
+## Allowed paths
+
+- **Composition root:** `<paths where DI, routing or startup wiring lives, or "none: a host module already wires it">`
+- **Cross-module end-to-end tests:** `<path glob>`
+
+Never edit a module's internals from this issue. File a `bug` or `interface-change` and block this issue on it.
+
+## Contracts wired
+
+- `C-xx@vN`: `<provider>` -> `<consumer>`
+
+## Acceptance criteria
+
+- [ ] Every contract above runs against the real provider, with no doubles left in the wiring
+- [ ] An end-to-end test covers each cross-module user story of the Feature Spec
+- [ ] The full test suite passes on the base branch with this change
+
+</composition-template>
 
 <module-spec-template>
 

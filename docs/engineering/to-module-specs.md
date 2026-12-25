@@ -17,11 +17,11 @@ You invoke this by typing `/to-module-specs`, and the [agent](https://www.aihero
 
 ## Prerequisites
 
-[setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must first configure an issue tracker for the repository. Multi-developer teams pulling concurrently across machines need a shared remote tracker (such as GitHub or GitLab) so assignee claim leases are visible in real time.
+[setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must first configure an issue tracker for the repository. Multi-developer teams pulling concurrently across machines need a shared remote tracker (GitHub) so assignee claim leases are visible in real time.
 
 ## The agile pull graph: seam skeleton, module specs, composition slice
 
-Before publishing anything, `to-module-specs` checks four invariants: disjoint owned-scope root globs kept flat at Level 2 under the Feature Spec (never nested into recursive sub-module specs), an acyclic module dependency graph, matching versioned contract references (`C-xx@v1`) back to the parent Feature Spec, and explicit composition-root coverage. It also checks existing child issues first so re-running it never duplicates already-published modules.
+Before publishing anything, `to-module-specs` checks four invariants: disjoint owned-scope root globs kept flat at Level 2 under the Feature Spec (never nested into recursive sub-module specs), an acyclic module dependency graph, matching versioned contract references (`C-xx@v1`) back to the parent Feature Spec, and explicit composition-root coverage. It also claims the Feature Spec and checks existing child issues first, so neither a re-run nor a teammate running it at the same moment duplicates published modules.
 
 When statically typed modules import newly introduced public entrypoints directly, `to-module-specs` proposes three tiers in the unassigned pull pool:
 
@@ -30,6 +30,10 @@ When statically typed modules import newly introduced public entrypoints directl
 - **`composition` (mandatory closing slice)**: blocked by every participating `module-spec` (plus any Level 2 `interface-change` or standalone `contract-impl` spawned under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together (or run cross-module E2E verification) and close the Feature Spec on merge.
 
 ## Common questions
+
+**Can I publish only some of the modules now?**
+
+Yes, pass the module names. The `composition` slice is created, but it does not get `ready-for-agent` until every module in the partition table has a Module Spec. Each later run adds the missing `blocked-by` edges, so the Feature Spec cannot close while a module is still unpublished.
 
 **Why aren't consumer Module Specs blocked by provider Module Specs?**
 

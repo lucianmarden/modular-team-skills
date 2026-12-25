@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read global `GLOSSARY.md` and `docs/adr/` (plus `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` when working inside a single module's **Owned scope**) to get a clear mental model of the relevant modules.
+When exploring the codebase, read global `GLOSSARY.md` and `docs/adr/` (plus the module-tier docs when working inside a single module's **Owned scope**) to get a clear mental model of the relevant modules.
 
 ## Redact
 
@@ -115,11 +115,13 @@ Tool preference:
 
 Call the Skill tool with "module-isolation" before modifying production files or tests. Diagnosis and temporary tagged probes in Phases 1-4 may trace across modules, but the committed fix and regression test must respect **Owned scope**:
 
-- If the root cause sits inside the current target module's **Owned scope** without changing any **Interface contract**, fix and regression-test it inside **Owned scope** below (committing on the active **Module integration branch** if fixing an in-flight module, or on a `fix/issue-<id>-<slug>` branch and PR targeting the base branch when fixing a standalone bug on a GitHub/GitLab repo; never commit directly to `main`).
+- If the root cause sits inside the current target module's **Owned scope** without changing any **Interface contract**, fix and regression-test it inside **Owned scope** below (committing on the active **Module integration branch** if fixing an in-flight module, or on a `fix/issue-<id>-<slug>` branch and PR targeting the base branch when fixing a standalone bug on a GitHub repo; never commit directly to `main`).
 - If the root cause sits inside another module's **Owned scope**, or fixing it requires changing a `Provided` or `Consumed` **Interface contract**, remove all temporary probes outside your scope and file an `interface-change` issue (for contract changes) or a peer-module bug issue (for contract-violating defects) instead of editing across module seams:
   - Attach your minimised Phase 2 repro.
-  - If the target module has an open claimed **Module spec** whose PR/MR is still in Draft (or not yet opened), attach the bug issue as a Level 3 sub-issue under that **Module spec** assigned to its active lease-holder (landed on their **Module integration branch** and closed via a separate `Closes #<bug>` line on merge under Tier 2).
-  - Otherwise publish the bug issue unassigned in the pull pool (attached at Level 2 under the open **Feature spec** if discovered during an active feature build, or as a top-level issue otherwise, delivered on `fix/issue-<id>-<slug>` under Tier 2).
+  - Label the bug issue `bug`, `ready-for-agent` and `module:<name>`. The `bug` label makes it Tier 2: it closes when its fix is merged, not when it is pushed.
+  - If the target module has an open **Module spec** whose PR is not yet Ready, attach it as a Level 3 sub-issue there, assigned to the holder if there is one. It lands on that module's **Module integration branch**.
+  - Otherwise publish it unassigned: at Level 2 under the open **Feature spec**, as a blocker of the `composition` (and blocked by the target **Module spec** if that is still open, because its PR is in review), or as a top-level issue when no feature is open.
+  - If your own ticket cannot finish without the fix, block it on the bug issue, unless your module already makes the target module wait. In that case ask the user which side goes first.
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
@@ -141,6 +143,6 @@ Required before declaring done:
 
 - [ ] Original repro no longer reproduces (re-run the Phase 1 loop)
 - [ ] Regression test passes (or absence of seam is documented)
-- [ ] All `[DEBUG-...]` instrumentation removed across every module (`grep` the prefix) and `git diff --name-only --merge-base <base>` plus `git ls-files --others --exclude-standard` confirmed clean of edits outside **Owned scope** / **Shared scope policy**
+- [ ] All `[DEBUG-...]` instrumentation removed across every module (`grep` the prefix) and `git diff --name-only --merge-base <base-ref>` plus `git ls-files --others --exclude-standard` (freshly fetched base ref) confirmed clean of edits outside **Owned scope** / **Shared scope policy**
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns

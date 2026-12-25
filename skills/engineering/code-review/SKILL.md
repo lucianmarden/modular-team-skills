@@ -14,32 +14,31 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 ## Process
 
-### 1. Pin the fixed point or PR/MR
+### 1. Pin the fixed point or PR
 
 Whatever the user said is the review target:
 
-- **A GitHub PR (or issue backed by an open PR)** (`#42`, `PR 42`, or a GitHub PR URL): GitHub shares one number space across issues and PRs, so try `gh pr view <n> --json number,title,body,baseRefName,headRefName,headRefOid,commits` first; if `#<n>` is an issue rather than a PR, query `gh issue view <n> --json closedByPullRequestsReferences` to locate its open PR and review that PR. Inspect the diff with `gh pr diff <n>` (or `git fetch origin pull/<n>/head && git diff --merge-base origin/<baseRefName> FETCH_HEAD`, separating the two refs with a space, never `..`) and changed paths with `gh pr diff <n> --name-only`.
-- **A GitLab MR** (`!42`, `MR 42`, or a GitLab MR URL): GitLab numbers issues (`#42`) and MRs (`!42`) separately, so never pass a `#42` issue number directly to `glab mr view` (if given `#42` on GitLab, look up its open MR via `glab mr list --state opened --search "#42"` first). Fetch metadata via `glab mr view <n> -F json`, diff via `glab mr diff <n>`, and changed paths/commits via `glab api projects/:id/merge_requests/<n>/changes` and `glab api projects/:id/merge_requests/<n>/commits`.
+- **A GitHub PR (or issue backed by an open PR)** (`#42`, `PR 42`, or a GitHub PR URL): GitHub shares one number space across issues and PRs, so try `gh pr view <n> --json number,title,body,baseRefName,headRefName,headRefOid,commits` first; if `#<n>` is an issue rather than a PR, run the tracker doc's **Open PR lookup** and review the `OPEN` PR it returns. Inspect the diff with `gh pr diff <n>` (or `git fetch origin <baseRefName> && git fetch origin pull/<n>/head && git diff --merge-base origin/<baseRefName> FETCH_HEAD`, in that order and with a space between the refs, never `..`) and changed paths with `gh pr diff <n> --name-only`.
 - **A local git fixed point** (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.; if the user specified nothing, ask for one): the diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-files --others --exclude-standard`). Changed paths are `git diff --name-only --merge-base <fixed-point>` plus `git ls-files --others --exclude-standard`. List commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the ref or PR/MR resolves and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the ref or PR resolves and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
 ### 2. Identify the spec source and run the deterministic module-isolation pre-check
 
 Look for the originating spec, in this order:
 
-1. Issue references in the PR/MR body or commit messages (`Closes #45`, `#123`, etc.), fetched via the workflow in the tracker doc. When an issue is a child ticket of a **Module spec** (or **Feature spec**), also fetch its parent **Module spec** and parent **Feature spec** so **Owned scope**, **Shared scope policy**, and authoritative `C-xx@vN` **Interface contracts** are available in full.
+1. Issue references in the PR body or commit messages (`Closes #45`, `#123`, etc.), fetched via the workflow in the tracker doc. When an issue is a child ticket of a **Module spec** (or **Feature spec**), also fetch its parent **Module spec** and parent **Feature spec** so **Owned scope**, **Shared scope policy**, and authoritative `C-xx@vN` **Interface contracts** are available in full.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name, module, or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 **Deterministic module-isolation pre-check (when an Owned scope is declared):**
 
-Unless the issue carries `seam-skeleton` or `composition`, check every changed and untracked path from step 1 against the declared **Owned scope** and **Shared scope policy** (module-tier `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` are valid inside **Owned scope** when `<module-root>` is strictly narrower than the repo or `GLOSSARY-MAP.md` context root; edits to root `/GLOSSARY.md`, root `/docs/adr/`, or any `GLOSSARY-MAP.md`-mapped context `GLOSSARY.md` / `<context-root>/docs/adr/` from a single-module implementation branch violate **Owned scope**), and check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the two parallel sub-agents from running.
+For a `seam-skeleton` or `composition`, the **Owned scope** is the `Allowed paths` section of its body. Check every changed and untracked path from step 1 against the declared **Owned scope** and **Shared scope policy** (module-tier domain docs are valid inside **Owned scope**; edits to global-tier docs, meaning root `/GLOSSARY.md`, root `/docs/adr/`, or any `GLOSSARY-MAP.md`-mapped context's `GLOSSARY.md` and `docs/adr/`, violate it unless the module is the whole repo), and check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the two parallel sub-agents from running.
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Include global ADRs under `docs/adr/` that apply, plus module-tier ADRs under `<module-root>/docs/adr/` when reviewing a single module (never sibling modules' internal ADRs).
+Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Include global ADRs under `docs/adr/` that apply, plus the module-tier ADRs when reviewing a single module (never sibling modules' internal ADRs).
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 

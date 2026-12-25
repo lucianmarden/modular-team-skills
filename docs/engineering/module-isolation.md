@@ -13,7 +13,7 @@ Type `/module-isolation`, or the agent reaches for it automatically during modul
 | Building a module ticket or Module Spec without touching peer modules | `module-isolation` (pulled in automatically by [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec)) |
 | A peer module's interface lacks a parameter, error type, or invariant you need | `module-isolation` files an `interface-change` issue against that module |
 | Designing a deep module's interface shape before code begins | [codebase-design](https://aihero.dev/skills-codebase-design) |
-| Splitting a multi-module Feature Spec into per-module work items | [to-module-specs](https://aihero.dev/skills-to-module-specs) |
+| Splitting a multi-module Feature Spec into per-module work items | [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) |
 
 ## Prerequisites
 
@@ -33,7 +33,7 @@ Because every file you touch sits inside your own owned scope, a path-only check
 
 **What happens right after an Interface Change Request is approved or rejected?**
 
-Approval does not magically update the base branch. Triage bumps the contract version on the Feature Spec and updates the target module (revising an unclaimed open Module Spec in place, or spawning a Tier 2 `contract-impl` issue whose PR merges into the base branch before your blocked [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) unblocks, letting you rebase your Module integration branch and continue). If triage closes the request as `wontfix`, it removes the blocker edge and explains why, and `module-isolation` checks that resolution comment before resuming so a rejected request is never misread as a completed change.
+Approval does not magically update the base branch. Triage bumps the contract version on the Feature Spec and updates the target module (or your own [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), when the contract is one your module provides). If another module delivers the change, your ticket stays blocked until that code merges into the base branch; then you merge the base branch into yours and continue. If triage closes the request as `wontfix`, it removes the blocker edge and explains why, and `module-isolation` checks that resolution comment before resuming so a rejected request is never misread as a completed change.
 
 ## It's working if
 
@@ -44,4 +44,4 @@ Approval does not magically update the base branch. Triage bumps the contract ve
 
 ## Where it fits
 
-`module-isolation` is a **discipline layer** that runs underneath [implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec), [test-module](https://aihero.dev/skills-test-module), and [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). It draws its seam vocabulary from [codebase-design](https://aihero.dev/skills-codebase-design) and hands cross-module contract proposals to [triage](https://aihero.dev/skills-triage). For routing across the full workflow, see [ask-matt](https://aihero.dev/skills-ask-matt).
+`module-isolation` is a **discipline layer** that runs underneath [implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec), [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md), and [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). It draws its seam vocabulary from [codebase-design](https://aihero.dev/skills-codebase-design) and hands cross-module contract proposals to [triage](https://aihero.dev/skills-triage). For routing across the full workflow, see [ask-matt](https://aihero.dev/skills-ask-matt).

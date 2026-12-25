@@ -17,15 +17,15 @@ Type `/code-review`, or the agent reaches for it automatically when you ask to r
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) |
 | Something is broken and you do not know why | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
 
-You must supply either a GitHub PR (`#42`, `PR 42`, or URL), a GitLab MR (`!42`, `MR 42`, or URL), or a local git fixed point (`main`, `HEAD~5`, a SHA, or a tag). If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the PR/MR or ref resolves and that the diff is not empty, so a mistyped target fails in front of you instead of inside two sub-agents.
+You must supply either a GitHub PR (`#42`, `PR 42`, or URL) or a local git fixed point (`main`, `HEAD~5`, a SHA, or a tag). If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the PR or ref resolves and that the diff is not empty, so a mistyped target fails in front of you instead of inside two sub-agents.
 
 ## Prerequisites
 
-The Standards axis needs nothing. It reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, applicable global ADRs under `docs/adr/`, and module-tier ADRs under `<module-root>/docs/adr/` for the module under review) and falls back on a built-in baseline when the repo documents nothing.
+The Standards axis needs nothing. It reads whatever the repo documents (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, applicable global ADRs under `docs/adr/`, and the module-tier ADRs of the module under review) and falls back on a built-in baseline when the repo documents nothing.
 
 The Spec axis needs a spec to exist and be findable. It looks in this order:
 
-1. Issue references in the PR/MR body or commit messages (`Closes #45`, `#123`), fetched through the tracker doc (walking up to the parent Module Spec and Feature Spec contracts when needed).
+1. Issue references in the PR body or commit messages (`Closes #45`, `#123`), fetched through the tracker doc (walking up to the parent Module Spec and Feature Spec contracts when needed).
 2. A path you pass in as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature name.
 4. Asking you.
@@ -53,7 +53,7 @@ The **smell baseline** sits under the repo's standards. It is twelve code smells
 
 This is the most reported problem with the skill, and it is not fixed. Claude Code ships its own `/code-review`, which does something different: it hunts bugs in the diff, where this one checks spec compliance and repo standards. When you install this library, one of them wins, and which one depends on how you installed:
 
-- **Plugin marketplace.** Every skill gets a `mattpocock-skills:` prefix, and the built-in becomes hard to reach at the unqualified name.
+- **Plugin marketplace.** Every skill gets a `modular-team-skills:` prefix, and the built-in becomes hard to reach at the unqualified name.
 - **Plain skills install.** The local file wins, and this skill shadows the built-in.
 
 The recommended answer is to turn off Claude Code's built-in skills: set `"disableBundledSkills": true` in `~/.claude/settings.json`. That saves a lot of [context](https://www.aihero.dev/ai-coding-dictionary/context), the collision stops mattering, and skills that call `code-review` by name ([implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec)) reach this one. The shadowing itself is arguably a Claude Code [harness](https://www.aihero.dev/ai-coding-dictionary/harness) bug (a skill author should be free to name a skill anything), so the other answer is to rename the local copy. `npx skills update` undoes an edit to the frontmatter or a renamed directory. The durable workaround users report is to fork the skill to a new name and drop `code-review` from the managed set. Keep a note of the commit you forked from so you can re-sync by hand.

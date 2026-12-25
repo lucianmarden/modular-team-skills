@@ -4,15 +4,13 @@ Use the template matching the repository's configured issue tracker (`docs/agent
 
 Never apply `ready-for-agent` to an ICR issue. Apply `interface-change` and `needs-triage`.
 
-## Remote Issue Tracker Template (GitHub / GitLab / Linear)
+## Remote Issue Tracker Template (GitHub)
 
 **Title:** `[interface-change][<target-module>] <concise summary of requested contract change>`
 
-Attach as a Level 2 sub-issue of the open parent **Feature spec** per the tracker doc's sub-issue convention (`gh issue create --parent <feature-spec>` on GitHub; line 1 `Part of #<feature-spec>` when native sub-issues are not available; or omit parenting and write `Related to #<feature-spec>` if the **Feature spec** is already closed).
+Attach as a Level 2 sub-issue of the open parent **Feature spec** (`gh issue create --parent <feature-spec>`), or omit parenting and write `Related to #<feature-spec>` if the **Feature spec** is already closed. The **target module** is the one whose public entrypoint must change: the **provider**, which is your own module for a provider-side change.
 
 ```markdown
-Part of #<feature-spec> (include on line 1 only on trackers without native sub-issues, such as GitLab)
-
 ## Contract & Routing
 
 - **Parent Feature Spec:** <title and #ref>
@@ -41,7 +39,7 @@ Explain concretely why `<requester-module>` cannot satisfy its specification pur
 ## Compatibility & Blast Radius
 
 - **Change kind:** additive (backward-compatible) / breaking
-- **Other consumer modules affected:** list every module consuming `<C-xx>` in the Feature Spec
+- **All consumer modules:** list every module consuming `<C-xx>`, in this Feature Spec or already on the base branch, with its state (not started / in flight / merged)
 
 ## Proposed Target Module Acceptance Criteria
 
@@ -60,6 +58,7 @@ Write to `.scratch/<feature-slug>/issues/icr-<NN>-<slug>.md` (Feature-level `iss
 **Kind:** interface-change
 **Status:** needs-triage
 **Claimed by:** none
+**Blocked by:** none
 **Contract:** `<C-xx@vN>` -> `<C-xx@v(N+1)>`
 **Requester:** `<requester-module>` (`<requester-ticket-path>`)
 **Target module:** `<target-module>` (`.scratch/<feature-slug>/modules/<target-module>/spec.md`)
@@ -76,7 +75,7 @@ Explain why `<requester-module>` cannot resolve this inside its Owned scope.
 ## Compatibility & Blast Radius
 
 - **Change kind:** additive / breaking
-- **Affected consumers:** ...
+- **All consumer modules:** every module consuming `<C-xx>`, with its state (not started / in flight / merged)
 
 ## Target Module Acceptance Criteria
 

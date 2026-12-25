@@ -11,7 +11,7 @@ You invoke this by typing `/to-tickets`. The [agent](https://www.aihero.dev/ai-c
 | Where you are | What to run |
 | --- | --- |
 | You have a single-module spec or pulled Module Spec spanning several sessions | `/to-tickets`, or `/to-tickets #<module_spec>` |
-| You have a multi-module Feature Spec (`feature-spec`) | [to-module-specs](https://aihero.dev/skills-to-module-specs) first, then `/to-tickets` per Module Spec |
+| You have a multi-module Feature Spec (`feature-spec`) | [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) first, then `/to-tickets` per Module Spec |
 | The plan is only in the conversation, never written up | `/to-tickets` reads the thread directly, no spec needed |
 | The whole change fits in one context window | [implement](https://aihero.dev/skills-implement), skip the tickets |
 | Nothing is decided yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), then [to-spec](https://aihero.dev/skills-to-spec) |
@@ -78,7 +78,7 @@ A very large spec can outgrow what a tracker issue serves back cleanly. There is
 The template asks for criteria and says nothing about whether they can fail, so this happens. Three shapes recur: a criterion already true at the base commit, a criterion that only work in another ticket can satisfy, and one that restates the request rather than deriving from the artifact. Vertical slicing prevents most of it, because a slice that delivers new behaviour fails at the base commit by construction. The check is still worth doing by hand. For each criterion, name the observation that would show it false, and confirm it fails at the commit the implementer starts from.
 
 **The tickets are published. How do I actually run them?**
-The skill stops at the artifact, and there is no auto-dispatch mode. Either run [implement-spec](https://aihero.dev/skills-implement-spec) to orchestrate the module's ready frontier automatically, or work them one session at a time with [implement](https://aihero.dev/skills-implement) (clearing context between tickets). On GitHub and GitLab trackers, `implement` pushes each completed slice to the shared Module integration branch and closes that intra-module child ticket immediately under Tier 1 so dependent tickets unblock right away, while keeping the parent Module Spec open until the module PR merges into `main`.
+The skill stops at the artifact, and there is no auto-dispatch mode. Either run [implement-spec](https://aihero.dev/skills-implement-spec) to orchestrate the module's ready frontier automatically, or work them one session at a time with [implement](https://aihero.dev/skills-implement) (clearing context between tickets). On a GitHub tracker, `implement` pushes each completed slice to the shared Module integration branch and closes that intra-module child ticket immediately under Tier 1 so dependent tickets unblock right away, while keeping the parent Module Spec open until the module PR merges into `main`.
 
 ## It's working if
 
@@ -86,7 +86,7 @@ The skill stops at the artifact, and there is no auto-dispatch mode. Either run 
 - The list comes back to you numbered, with a "Blocked by" line on each, before anything is published.
 - The ticket at the top has no blockers and can be started immediately.
 - Nothing in a ticket body is an internal file path or a line number, except the durable module owned-scope root glob, contract IDs, or a snippet a prototype produced.
-- When slicing a Module Spec or single-module spec, a closing `[module-acceptance]` ticket sits at the tail, blocked by every slice, ready to run [test-module](https://aihero.dev/skills-test-module) and mark the module PR ready so merging closes the parent spec.
+- When slicing a Module Spec or single-module spec, a closing `[module-acceptance]` ticket sits at the tail, blocked by every slice, ready to run [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) and mark the module PR ready so merging closes the parent spec.
 - Each ticket reads like something a fresh session could finish without you in the room.
 - Prefactoring, where it found any, is at the front of the order rather than mixed into feature tickets.
 

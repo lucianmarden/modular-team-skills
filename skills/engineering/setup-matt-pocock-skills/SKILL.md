@@ -39,16 +39,15 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 > Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
 
-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
+Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. Otherwise (or if the user prefers), offer:
 
 - **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI; recommended for multi-developer agile teams)
-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI; recommended for multi-developer agile teams)
 - **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote; uncommitted local files cannot coordinate real-time claiming across teammates on separate machines)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph (including how to list unclaimed leaf issues, claim an issue via assignee, re-verify and release the lease, and how branches/PRs close intra-module child tickets vs cross-module gate issues); the skill will record it as freeform prose
+- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph ; the skill will record it as freeform prose. Cover every operation the GitHub template names under **Delivery lifecycle** and **Claiming**, because other skills call them by name
 
-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
+Record the choice in `docs/agents/issue-tracker.md`. The GitHub template carries a "PRs as a request surface" flag, defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
-A GitHub or GitLab tracker needs a reachable repo. When the user picks one and no `git remote` points at that host, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view` / `glab repo view` prints the project from inside this directory; if it can't, stop and tell the user what's missing.
+A GitHub tracker needs a reachable repo. When the user picks it and no `git remote` points at GitHub, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view --json nameWithOwner` prints the **user's** repo from inside this directory (with an `upstream` remote it may print the wrong one; fix that with `gh repo set-default <owner>/<repo>`); if it can't, stop and tell the user what's missing.
 
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
@@ -101,16 +100,13 @@ The block:
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
 
-On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
-
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-On GitHub or GitLab, always ensure the six modular workflow labels exist (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`) via `gh label create <name> --force` / `glab label create`, regardless of whether `triage` is installed. When Section B also ran on GitHub or GitLab, create each configured triage label the tracker lacks (`gh label create` / `glab label create`).
+On GitHub, always ensure these labels exist via `gh label create <name> --force`, regardless of whether `triage` is installed: the six modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`), `bug` and `enhancement`, and the five wayfinding labels (`wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). When Section B also ran, create each configured triage label the tracker lacks. `--force` overwrites an existing label's colour and description, so skip labels that `gh label list --limit 200` already shows. `module:<name>` labels are created later, by the skills that publish module work.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout

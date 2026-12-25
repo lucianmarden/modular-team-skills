@@ -17,7 +17,8 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body, labels, assignees, and comments.
 
 - **Multi-module guard**: if the referenced issue carries the `feature-spec` label or lists more than one module in `Module Partition & Ownership`, **hard-stop** and tell the user to run `/to-module-specs` first so each module gets its own self-contained **Module spec** in the agile pull pool.
-- **Claim check**: if the source is an open **Module spec** on the tracker, run the tracker doc's **Claiming** check (`Pre-claim check` and `Claim`) first. Hard-stop if another developer already holds the claim.
+- **Claim check**: if the source is any open issue or spec file on the tracker, run the tracker doc's **Claim** on it first. Hard-stop if another developer already holds it.
+- **Existing tickets**: list the source's sub-issues, open and closed, and read them. If it was sliced before, propose only what is missing and never publish a duplicate slice or a second `[module-acceptance]` ticket.
 
 ### 2. Explore the codebase (optional)
 
@@ -36,7 +37,7 @@ Break the work into **tracer bullet** tickets strictly confined to the target mo
 - A completed slice is verifiable on its own through the module's public seam
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring inside **Owned scope** should be done first
-- When slicing a **Module spec** or a single-module spec, append one final `[module-acceptance] Verify <module-name> against spec` ticket blocked by every implementation slice ticket in that module; resolving that final ticket runs `/test-module` in `module` mode and performs two-tier close-out (closing the `[module-acceptance]` ticket and marking the module PR/MR ready with `Closes #<parent-spec>` so merging into the base branch closes the parent spec, or closing directly in offline `.scratch/` mode)
+- When slicing a **Module spec** or a single-module spec, append one final `[module-acceptance] Verify <module-name> against spec` ticket blocked by every implementation slice ticket in that module; resolving that final ticket runs `/test-module` in `module` mode and takes the module PR through the tracker doc's **Ready gate**, so merging it closes the parent spec
 
 </vertical-slice-rules>
 
@@ -67,7 +68,7 @@ Iterate until the user approves the breakdown.
 Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
 - **Local files** -> write one file per ticket under `.scratch/<feature-slug>/modules/<module-name>/issues/<NN>-<slug>.md` when slicing a **Module spec** (or `.scratch/<feature-slug>/issues/<NN>-<slug>.md` for a standalone single-module feature), numbered from `01` in dependency order (blockers first), propagating `Claimed by:` from the parent **Module spec**. Use the per-ticket file template below: one ticket per file, never a single combined file.
-- **A real issue tracker (GitHub, GitLab, Linear, ...)** -> publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue and propagate your active assignee lease onto each child issue (tracker doc's **Propagate active lease to child tickets** operation) unless the user explicitly asks to leave child slices unassigned. Apply the `ready-for-agent` triage label unless instructed otherwise.
+- **A real issue tracker (GitHub, or one described under "Other")** -> publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue and assign it to yourself (tracker doc's **Claim**, cascade step). A spec and its children always share one holder; to hand the work to someone else, **Release** the whole spec. Apply the `ready-for-agent` triage label unless instructed otherwise, plus the parent's `module:<name>` label.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
@@ -78,12 +79,13 @@ Do NOT close or modify any parent issue.
 # <NN>: <Ticket title>
 
 **Kind:** ticket
+**Parent:** <path to the parent spec>
 **Status:** ready-for-agent
 **Claimed by:** <owner-or-none>
 **Target module:** `<module-name>`
 **Owned scope:** `<module-root-glob>`
 **Contracts touched:** `<C-xx@vN or None>`
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+**Blocked by:** paths (relative to `.scratch/<feature-slug>/`) of the tickets that gate this one, or `none`
 
 **What to build:** the observable behaviour this ticket makes work behind the module's public interface, not a layer-by-layer implementation list.
 

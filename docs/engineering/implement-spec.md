@@ -11,7 +11,7 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 | Your situation | Reach for |
 | --- | --- |
 | A single-module spec or pulled Module Spec, split into tickets with blocking edges, that you want landed in one run | `/implement-spec` |
-| A multi-module Feature Spec (`feature-spec`) not yet split by module | [to-module-specs](https://aihero.dev/skills-to-module-specs) first |
+| A multi-module Feature Spec (`feature-spec`) not yet split by module | [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) first |
 | One ticket at a time, in your own [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) between tickets | [implement](https://aihero.dev/skills-implement) |
 | A Module Spec that isn't split into tickets yet | [to-tickets](https://aihero.dev/skills-to-tickets) first |
 | A small piece of work with no real graph to it | [implement](https://aihero.dev/skills-implement) directly |
@@ -27,10 +27,10 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 Everything lands on one branch. Each implementer:
 
 1. confirms its worktree is based on the integration branch before it starts,
-2. builds its ticket inside the module's owned scope with [module-isolation](https://aihero.dev/skills-module-isolation) and [tdd](https://aihero.dev/skills-tdd) (parking the ticket on an `interface-change` issue rather than touching peer modules if a contract must change),
-3. merges the integration branch tip into its own branch before reporting done, where the merger checks that no file escaped the owned scope, and once all tickets land with zero parked items, the orchestrator runs [test-module](https://aihero.dev/skills-test-module) before [code-review](https://aihero.dev/skills-code-review).
+2. builds its ticket inside the module's owned scope with [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) (parking the ticket on an `interface-change` issue rather than touching peer modules if a contract must change),
+3. merges the integration branch tip into its own branch before reporting done, where the merger checks that no file escaped the owned scope, and once all tickets land with zero parked items, the orchestrator runs [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) before [code-review](https://aihero.dev/skills-code-review).
 
-The tracker decides whether a pull request exists at all. On GitHub and GitLab trackers, the first ticket merged onto the **Module integration branch** opens a Draft PR (`Closes #<module-spec>`), and each merged child slice ticket closes immediately on the tracker (Tier 1 intra-module closing) so native `blocked-by` edges clear live mid-run. Once all tickets, [test-module](https://aihero.dev/skills-test-module), and [code-review](https://aihero.dev/skills-code-review) pass, the skill formats the PR body with [pr](https://aihero.dev/skills-pr), comments the verification and review reports, and marks the PR ready for review (leaving the parent Module Spec to close automatically when the PR merges into the base branch). Offline against a local `.scratch/` markdown tracker, the run resolves every ticket and the Module Spec directly on the Module integration branch.
+The tracker decides whether a pull request exists at all. On a GitHub tracker, the first ticket merged onto the **Module integration branch** opens a Draft PR (`Closes #<module-spec>`), and each merged child slice ticket closes immediately on the tracker (Tier 1 intra-module closing) so native `blocked-by` edges clear live mid-run. Once all tickets, [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md), and [code-review](https://aihero.dev/skills-code-review) pass, the skill formats the PR body with [pr](https://aihero.dev/skills-pr), comments the verification and review reports, and marks the PR ready for review (leaving the parent Module Spec to close automatically when the PR merges into the base branch). Offline against a local `.scratch/` markdown tracker, the run resolves every slice on the Module integration branch, then asks before merging it into your base branch; the Module Spec closes only once that merge has happened.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -42,7 +42,7 @@ This is the question the skill exists to answer. Before it shipped, people kept 
 
 **Does it need GitHub? I want it to stop at the branch.**
 
-No, not when you use a local tracker. One user who liked the in-progress version had this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." On GitHub and GitLab trackers, the run opens a Draft PR on the first merge and marks it ready at close-out (`Closes #<module-spec>`). On a local `.scratch/` markdown tracker, it works completely offline and ends on the Module integration branch with every ticket and the Module Spec marked closed.
+No, not when you use a local tracker. One user who liked the in-progress version had this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." On a GitHub tracker, the run opens a Draft PR on the first merge and marks it ready at close-out (`Closes #<module-spec>`). On a local `.scratch/` markdown tracker, it works completely offline and ends on the Module integration branch with every slice closed. Say no to the merge and the Module Spec stays open, marked with the commit it landed on, so nothing downstream starts against code that isn't there.
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
@@ -58,7 +58,7 @@ Worktrees don't remove collisions; they postpone them to merge time. A blocking 
 
 **Blocked tickets never start, even after their blocker has merged.**
 
-Earlier versions hit this on GitHub because child tickets waited for the end-of-run PR merge to close, so native `blocked-by` counts stayed non-zero mid-run. Under **two-tier closing**, merging an ordinary child slice ticket into the Module integration branch closes that child ticket immediately on the tracker (citing the branch SHA and Draft PR), dropping its dependents' `blocked-by` count to zero right away while keeping `contract-impl` issues and the parent Module Spec open under Tier 2 until the PR merges into `main`.
+Earlier versions hit this on GitHub because child tickets waited for the end-of-run PR merge to close, so native `blocked-by` counts stayed non-zero mid-run. Under **two-tier closing**, merging an ordinary child slice ticket into the Module integration branch closes that child ticket immediately on the tracker (citing the branch SHA and Draft PR), dropping its dependents' `blocked-by` count to zero right away while keeping `contract-impl` and cross-module `bug` issues and the parent Module Spec open under Tier 2 until the PR merges into `main`.
 
 **Does this replace Sandcastle or an AFK script?**
 
@@ -74,7 +74,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
-- The run ends on one Module integration branch with Tier 1 child slice tickets closed and, on GitHub or GitLab trackers, the module PR marked ready for review (`Closes #<module-spec>`).
+- The run ends on one Module integration branch with Tier 1 child slice tickets closed and, on a GitHub tracker, the module PR marked ready for review (`Closes #<module-spec>`).
 
 ## Where it fits
 

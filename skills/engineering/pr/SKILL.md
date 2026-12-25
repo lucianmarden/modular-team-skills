@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Use when writing, opening, or updating a pull request (or GitLab merge request) body, or when marking a module draft PR ready for review."
+description: "Use when writing, opening, or updating a pull request body, or when marking a module draft PR ready for review."
 metadata:
   credits:
     skill: show-me
@@ -9,7 +9,7 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing or updating the PR (or GitLab MR) body:
+Use this template for writing or updating the PR body:
 
 ```markdown
 ## Summary
@@ -181,13 +181,11 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 ### Module & Contract Scope and PR Lifecycle
 
-When the repo tracks work on GitHub or GitLab, the PR/MR is the state-transition gate that closes cross-module issues on merge:
+On a GitHub tracker, merging the PR is what closes cross-module issues. The tracker doc's **Delivery lifecycle** owns the rules; the body has to match them:
 
-- **Closing keywords follow two-tier closing (one `Closes #<id>` per issue)**:
-  - Repeat `Closes #<id>` separately for every Tier 2 issue closed by the PR (never write `Closes #10, #11`: GitHub ignores comma-separated numbers after the first).
-  - Put `Closes #<parent-spec>` (plus a separate `Closes #<contract-impl>` for every in-flight child `contract-impl` sub-issue landed on that branch) on a module or sliced single-module spec PR. Individual non-`contract-impl` child slice tickets were already closed under Tier 1 when pushed to the **Module integration branch**.
-  - Put `Closes #<seam-skeleton>` on a prerequisite seam-skeleton PR, `Closes #<contract-impl>` on a standalone contract-implementation PR, and `Closes #<composition>` plus a separate `Closes #<feature-spec>` line on the mandatory closing composition PR of a multi-module **Feature spec** (`composition` is the only PR that closes a multi-module `feature-spec`).
-- **Draft -> Ready lifecycle**:
-  - While child slice tickets of a **Module spec** (or sliced single-module spec) are still in flight on the **Module integration branch**, keep the PR in **Draft** (`gh pr create --draft` / `glab mr create --draft`).
-  - Before marking a module PR ready, check the parent spec's open sub-issues on the tracker to verify every open `contract-impl` sub-issue attached to that module has been implemented on the branch and has its own `Closes #<contract-impl>` line in the PR body.
-  - Once `/test-module` and `/code-review` pass for the completed module (or standalone gate issue), update the PR body (`gh pr edit <pr> --body ...` / `glab mr update <mr> --description ...`) and mark it ready for review (`gh pr ready <pr>` / `glab mr update <mr> --ready`).
+- **One `Closes #<n>` line per Tier 2 issue the PR delivers.** Never write `Closes #10, #11`: GitHub ignores every number after the first.
+  - Module PR: the spec, plus every `contract-impl` and `bug` child that landed on the branch. Keep the lines already in the body when you rewrite it, because they record what has landed.
+  - `composition` PR: the `composition` and the `feature-spec`. No other PR closes a `feature-spec`.
+  - Any other PR: its own issue.
+  - Slice tickets are already closed and need no line.
+- **Draft until done.** Keep a module PR in Draft while children are in flight. Once `test-module` (for a module) and `code-review` pass, update the body (`gh pr edit <pr> --body-file <file>`), run the **Ready gate**, and only then `gh pr ready <pr>`.

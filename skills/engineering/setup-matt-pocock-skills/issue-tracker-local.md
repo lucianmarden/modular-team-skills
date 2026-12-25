@@ -2,7 +2,7 @@
 
 Issues and specs for this repo live as markdown files in `.scratch/`.
 
-> **Scope note:** Uncommitted `.scratch/` files on one developer's machine or branch are invisible to teammates on other machines. Multi-developer agile teams working concurrently across machines must configure a shared remote tracker (such as GitHub or GitLab). Use Local Markdown for solo development, offline prototyping, or single-checkout agent workflows.
+> **Scope note:** Uncommitted `.scratch/` files on one developer's machine or branch are invisible to teammates on other machines. Multi-developer agile teams working concurrently across machines must use the GitHub tracker instead. Use Local Markdown for solo development, offline prototyping, or single-checkout agent workflows.
 
 ## Conventions
 
@@ -15,7 +15,9 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
   - Per-module implementation issues, in-flight child `contract-impl-<NN>-<slug>.md` issues, and final `[module-acceptance]` issue (Level 3): `.scratch/<feature-slug>/modules/<module-name>/issues/<NN>-<slug>.md`, numbered from `01`, one file per issue
   - Mandatory closing composition slice (Level 2): `.scratch/<feature-slug>/issues/99-composition.md`
 - Single-module implementation issues (when `/to-module-specs` was not used): `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Structural role is recorded as a `Kind:` line (`feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `interface-change`, `contract-impl`, or `ticket`) near the top of each file
+- Structural role is recorded as a `Kind:` line (`feature-spec`, `spec` for a single-module spec, `module-spec`, `seam-skeleton`, `composition`, `interface-change`, `contract-impl`, `bug`, or `ticket`) near the top of each file
+- Parent and module are recorded as `Parent: <path>` and `Target module: <module-name>` lines
+- Blocking is recorded as a `Blocked by:` line listing paths relative to `.scratch/<feature-slug>/` (or `none`). An issue is unblocked when every listed file has `Status: closed`
 - Triage state is recorded as a `Status:` line near the top of each issue file (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, or `closed`)
 - Claim lease is recorded on a separate `Claimed by: <user-or-none>` line near the top of each issue file (never overload `Status:` with claim state)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
@@ -23,9 +25,29 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 ## Claiming
 
-- **List unclaimed pull-ready items**: scan `.scratch/<feature-slug>/` in the main checkout for files with `Status: ready-for-agent`, `Claimed by: none` (or absent `Claimed by:`), all listed `Blocked by:` files in `Status: closed`, and either zero child files under `modules/<module>/issues/` or remaining open child files on a released `modules/<module>/spec.md` (claimed as a module unit, cascading `Claimed by:` onto its open child files).
-- **Pre-claim check & Claim**: read `Claimed by:` in the main checkout before editing code. If set to another user, hard-stop and report the current holder; if set to you, resume; if `none`/absent, write `Claimed by: <your-git-user>` (and cascade to open child files if claiming a split module spec) and save as the session's first write.
-- **Lease re-check & Release**: re-check `Claimed by:` in the main checkout before committing; to release an unfinished module back to the pool, set `Claimed by: none` on `modules/<module>/spec.md` and on every open child file under `modules/<module>/issues/`.
+- **Pull pool**: scan `.scratch/<feature-slug>/` in the main checkout for files with `Status: ready-for-agent`, `Claimed by: none` (or absent) and no open blocker. A spec with child files is claimed as a unit: list the spec, not its children.
+- **Claim**: read the file (and its parent spec) in the main checkout first. Hard-stop if `Claimed by:` names someone else, if another open file with the same `Target module:` is claimed by someone else, or if the issue you are about to build has an open blocker (planning with `/grill-with-docs` or `/to-tickets` may go ahead). Otherwise write `Claimed by: <your-git-user>` on the spec and every open child file as the session's first write, then read it back.
+- **Holder check / Lease re-check**: re-read `Claimed by:` in the main checkout before committing.
+- **Handoff / Release**: overwrite `Claimed by:` with the new user, or with `none`, on the spec and every child file. A handoff needs the user's explicit confirmation.
+
+Sessions that share one git user are indistinguishable here, so run one session per module at a time.
+
+## Delivery lifecycle
+
+There are no PRs, but the two tiers still hold: an issue that another module waits for closes only when its code is on the **base branch** (the branch the repo was on when the work started, typically `main`). The **base ref** is that local branch.
+
+| Issue | Tier | `Status: closed` when |
+| --- | --- | --- |
+| Slice ticket, `[module-acceptance]` | 1 | its commits are on the module branch |
+| `contract-impl` or `bug` under a spec | 2 | the module branch is merged into the base branch |
+| Spec, `seam-skeleton`, `composition`, any other code issue | 2 | its branch is merged into the base branch |
+
+- **Get the branch**: `feat/mod-<feature-slug>-<module>` for a spec and all its children; `feat/seam-<feature-slug>`, `feat/comp-<feature-slug>`, `feat/icr-<NN>-<module>` or `fix/<slug>` otherwise. Reuse it if it exists, else create it from the base branch. A repo with no modules may stay on its active branch.
+- **Landed**: a Tier 2 child has landed when its commits are on the module branch and its file has a `Landed on: <branch> (<sha>)` line.
+- **Same-PR rule**: never write a `Blocked by:` line that points at a Tier 2 issue landing on the same branch.
+- **Ready gate**: before merging, confirm that you hold the claim, the issue has no open blocker, every open child except `[module-acceptance]` has landed, and the contract versions match the Feature Spec. For a `composition`, also confirm every module in the partition table has a closed `spec.md` and that it is the only open file under the feature.
+- **Merge and close**: ask the user before merging into the base branch. On yes, merge, then set `Status: closed` on the issue and its landed Tier 2 children. Merging the `composition` also closes the top-level `.scratch/<feature-slug>/spec.md`. On no, add `Landed on: <branch> (<sha>)` and leave it open, so nothing downstream unblocks early.
+- **Catch up**: at the start of a run, close any issue whose `Landed on:` commit the user has since merged (`git merge-base --is-ancestor <sha> <base-branch>`).
 
 ## When a skill says "publish to the issue tracker"
 

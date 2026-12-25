@@ -26,7 +26,7 @@ The tracker config also decides whether external pull requests count as a reques
 
 ## The state machine
 
-Every triaged item ends with one category role and one state role. There are three categories: `bug` (something is broken), `enhancement` (new feature or improvement), and `interface-change` (a cross-module Interface Change Request filed by [module-isolation](https://aihero.dev/skills-module-isolation)). Structural planning and workflow artifacts (`feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `contract-impl`, and `wayfinder:*`) are excluded from the unlabelled discovery bucket, while any open module whose PR closed unmerged is surfaced for Tier 1 child-ticket rollback. There are five states:
+Every triaged item ends with one category role and one state role. There are three categories: `bug` (something is broken), `enhancement` (new feature or improvement), and `interface-change` (a cross-module Interface Change Request filed by [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md)). Structural planning and workflow artifacts (`feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `contract-impl`, and `wayfinder:*`) are excluded from the unlabelled discovery bucket, while any issue whose PR was closed without merging is surfaced so you can revive that PR or discard it and roll its tickets back. There are five states:
 
 | State | Means |
 | --- | --- |
@@ -44,7 +44,7 @@ That is the whole vocabulary. The rule of exactly one state role per item keeps 
 | --- | --- |
 | Already implemented | A comment that points to where the feature already lives. Nothing goes into `.out-of-scope/`, because it's a built feature, not a rejected one, and a file there would break the dedup checks. |
 | Rejected bug | Polite explanation, then close. |
-| Rejected `interface-change` | Removes the blocker edge from the requester ticket, comments `ICR Rejected (wontfix)` with adaptation guidance inside the requester's owned scope, and closes without writing to `.out-of-scope/`. (When an `interface-change` is *approved* instead, triage bumps `C-xx@v(N+1)` on the Feature Spec and routes target work cleanly: updating an open unclaimed Module Spec in place, spawning a `contract-impl` sub-issue assigned to the active lease-holder if the Module Spec is in flight, or spawning an unassigned `contract-impl` issue if no open Module Spec exists.) |
+| Rejected `interface-change` | Removes the blocker edge from the requester ticket, comments `ICR Rejected (wontfix)` with adaptation guidance inside the requester's owned scope, and closes without writing to `.out-of-scope/`. (When an `interface-change` is *approved* instead, triage bumps `C-xx@v(N+1)` on the Feature Spec and routes the work by where the provider module stands. See the question on approved interface changes below.) |
 | Rejected enhancement | A file in `.out-of-scope/`, linked from the closing comment, then close. |
 
 `.out-of-scope/` holds one markdown file per rejected **concept**, not per issue. Each file is a short design document, not a database row. It says what was rejected, why, and lists every issue that asked for it. `triage` reads the whole directory before it evaluates anything. It matches by concept, not keyword, so "night theme" matches `dark-mode.md`. When it finds a match, it shows you the old decision and asks if you still agree with it, instead of arguing the request again from the start.
@@ -76,7 +76,7 @@ No. They are already agent-ready. `to-tickets` applies the `ready-for-agent` lab
 Only if you have inbound work. `triage` is older than that flow and does a different job: it handles reports other people filed. If everything in your tracker came from your own planning, you will rarely use it. If you maintain anything public, or your team files bugs to you, it is where that work starts. The main use is open-source repos that take issues from external contributors.
 
 **The agent tried to apply `ready-for-agent` and `gh` said the label doesn't exist.**
-Earlier versions of `setup-matt-pocock-skills` wrote `docs/agents/triage-labels.md` without creating the labels on the tracker ([#616](https://github.com/mattpocock/skills/issues/616)). Setup now runs `gh label create` / `glab label create` for the six modular workflow labels and your configured triage state labels. If you are on a repo configured before that change (or missing any of the three category labels `bug`, `enhancement`, `interface-change`), re-run `/setup-matt-pocock-skills` or create the missing label once with `gh label create`.
+Earlier versions of `setup-matt-pocock-skills` wrote `docs/agents/triage-labels.md` without creating the labels on the tracker ([#616](https://github.com/mattpocock/skills/issues/616)). Setup now runs `gh label create` for the modular workflow labels, the category labels and your configured triage state labels. If you are on a repo configured before that change (or missing any of the three category labels `bug`, `enhancement`, `interface-change`), re-run `/setup-matt-pocock-skills` or create the missing label once with `gh label create`.
 
 **Five states aren't enough. What about blocked, or deferred, or implemented?**
 This is the most-filed gap on the skill. It comes in three forms:
@@ -87,6 +87,18 @@ This is the most-filed gap on the skill. It comes in three forms:
 
 The blocked case is accepted as real, but the name is undecided (`blocked` versus `paused`). None of it has shipped. As a workaround, people add a repo-local extra label next to the category. The state slot then holds an accurate value, but the skill does not know about the extra label. One community fork goes further and adds `needs-slicing`, `tracking` and effort labels. That works, but it belongs to that fork, not to the skill.
 
+**What happens after I approve an `interface-change`?**
+`triage` bumps the contract version, then picks who delivers it from the state of the provider module:
+
+| Provider module | Who delivers the change |
+| --- | --- |
+| Is the requester's own module | The requester's ticket |
+| Unclaimed and not yet sliced | Its Module Spec, updated in place |
+| Sliced or in flight, PR still in Draft | A `contract-impl` sub-issue on the same branch |
+| PR in review, or already merged | A separate `contract-impl` issue with its own PR |
+
+A breaking change that other modules already consume rolls out in three steps: the provider serves both versions, each consumer gets a migration issue, and a last issue removes the old version. The Feature Spec cannot close until all of them have merged.
+
 **How is this different from `/diagnosing-bugs`?**
 The verification step here is shallow on purpose. It answers "is this real, and roughly where does it live", and does not look for a root cause. If a bug does not reproduce from the reporter's steps in a few minutes, use `needs-info`, or use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) if you want to investigate it now. Neither skill's text mentions the other yet. A user reported that gap, and it is still open.
 
@@ -94,7 +106,7 @@ The verification step here is shallow on purpose. It answers "is this real, and 
 You can ask, but watch what it reads. The "show what needs attention" pass is a cheap listing for *selection*. You pick one issue, and then `triage` gathers full [context](https://www.aihero.dev/ai-coding-dictionary/context) on that issue. If you run it across twenty issues at once, the agent can use that cheap listing as its only evidence without telling you. The listing returns issue bodies but not comments. One user hit exactly this. Three issues already had a comment that said "already fixed, recommend closing", and all three got new agent briefs instead. For a bulk pass, say explicitly that it must read the comments on each issue.
 
 **Does it work with Linear, or anything other than GitHub Issues?**
-Yes. The tracker is config, not a hard-coded assumption. People run it against Linear (through the `linear` CLI), GitLab, and plain markdown files under `.scratch/`. A common split is Linear for issues and planning, and GitHub for code and PRs. Skills that say "issue tracker" then map to Linear, and skills that say "PR" map to GitHub. The local-markdown tracker has an open template bug: the generated file can contain the acceptance criteria twice, once at the top level and once inside the agent brief ([#200](https://github.com/mattpocock/skills/issues/200)).
+Yes. The tracker is config, not a hard-coded assumption. People run it against Linear (through the `linear` CLI) and plain markdown files under `.scratch/`. A common split is Linear for issues and planning, and GitHub for code and PRs. Skills that say "issue tracker" then map to Linear, and skills that say "PR" map to GitHub. The local-markdown tracker has an open template bug: the generated file can contain the acceptance criteria twice, once at the top level and once inside the agent brief ([#200](https://github.com/mattpocock/skills/issues/200)).
 
 ## It's working if
 

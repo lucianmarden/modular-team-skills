@@ -1,6 +1,6 @@
 # ADR Format
 
-ADRs live in `docs/adr/` at the global tier (or `<module-root>/docs/adr/` for module-internal ADRs inside a module's **Owned scope**) and use sequential numbering within their own directory: `0001-slug.md`, `0002-slug.md`, etc.
+ADRs live in `docs/adr/` at the global tier (or the module tier, normally `<module-root>/docs/adr/`, for module-internal ADRs inside a module's **Owned scope**) and use sequential numbering within their own directory: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the target `docs/adr/` directory lazily: only when the first ADR in that scope is needed.
 

@@ -24,18 +24,18 @@ The same-session case is worth naming because the skill's own first line doesn't
 
 ## Prerequisites
 
-On GitHub and GitLab trackers, `implement` checks out (or creates from the base branch) the shared **Module integration branch** (`feat/mod-<id>-<module>`) for a Module Spec and its child tickets, never committing directly to `main`. In local `.scratch/` or same-session scratch runs without a remote tracker, it commits on your active local branch.
+On a GitHub tracker, `implement` checks out (or creates from the base branch) the shared **Module integration branch** (`feat/mod-<id>-<module>`) for a Module Spec and its child tickets, never committing directly to `main`. On a local `.scratch/` tracker it uses the same branch names, and asks before merging into your base branch. A same-session change with no tracker commits on your active branch.
 
-If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets) or [to-module-specs](https://aihero.dev/skills-to-module-specs), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `code-review` reads the same configuration to find the originating spec at close-out.
+If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets) or [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `code-review` reads the same configuration to find the originating spec at close-out.
 
 ## What one run does
 
 A run has five steps, in order:
 
-1. Claim the issue lease on the tracker (hard-stopping if another teammate already holds it), read the ticket and its enclosing Module Spec, lock the **owned scope**, and check out the Module integration branch (or dedicated gate branch).
-2. Drive [module-isolation](https://aihero.dev/skills-module-isolation) and [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams (reading global and active module-tier domain docs), routing any cross-module contract change into an `interface-change` issue instead of editing peer modules.
+1. Check for open blockers and claim the lease on the tracker (hard-stopping if the work is blocked, or if a teammate already holds the issue or its module), read the ticket and its enclosing Module Spec, lock the **owned scope**, and check out the Module integration branch (or dedicated gate branch).
+2. Drive [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams (reading global and active module-tier domain docs), routing any cross-module contract change into an `interface-change` issue instead of editing peer modules.
 3. Typecheck often, run single test files as it goes, and run the full test suite near the end.
-4. When closing out an unsplit Module Spec or a final `[module-acceptance]` ticket, run [test-module](https://aihero.dev/skills-test-module) in a fresh context window to verify functional stories, invariants, and error modes at the public entrypoint.
+4. When closing out an unsplit Module Spec or a final `[module-acceptance]` ticket, run [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) in a fresh context window to verify functional stories, invariants, and error modes at the public entrypoint.
 5. Verify owned scope and claim lease, commit and run [code-review](https://aihero.dev/skills-code-review), then push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
@@ -50,7 +50,7 @@ The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing
 
 **It finished, but my ticket is still open and the acceptance criteria are still unchecked.**
 
-In older solo versions `implement` stopped at the local commit and left every ticket open. It now uses **two-tier closing**: ordinary intra-module slice tickets close automatically as soon as their commits push to the Module integration branch (unblocking your next intra-module ticket immediately), while cross-module gate issues (`seam-skeleton`, `module-spec`, `contract-impl`, and `composition`) intentionally stay open on the PR until that PR merges into the default base branch so downstream teammates never unblock before `main` has the code. It still does not tick individual `- [ ]` markdown checkboxes inside issue bodies unless you ask.
+In older solo versions `implement` stopped at the local commit and left every ticket open. It now uses **two-tier closing**: ordinary intra-module slice tickets close automatically as soon as their commits push to the Module integration branch (unblocking your next intra-module ticket immediately), while cross-module gate issues (`seam-skeleton`, `module-spec`, `contract-impl`, cross-module `bug`, and `composition`) intentionally stay open on the PR until that PR merges into the default base branch so downstream teammates never unblock before `main` has the code. It still does not tick individual `- [ ]` markdown checkboxes inside issue bodies unless you ask.
 
 **Can I point it at all my tickets at once, or run several in parallel?**
 
@@ -58,7 +58,7 @@ Not with `/implement`: one invocation, one ticket. For a whole spec in one run, 
 
 **Can it open a pull request instead of committing?**
 
-Yes, on GitHub and GitLab trackers. Every slice ticket of one Module Spec commits onto the shared Module integration branch (`feat/mod-<id>-<module>`): pushing the first slice opens a Draft PR targeting `main` (`Closes #<module-spec>`), intermediate slices push to that same Draft PR, and completing the final `[module-acceptance]` ticket (or an unsplit Module Spec) updates the body via [pr](https://aihero.dev/skills-pr) and marks it ready for review. On an offline `.scratch/` tracker with no remote, `implement` skips PR creation and closes items locally on the branch.
+Yes, on a GitHub tracker. Every slice ticket of one Module Spec commits onto the shared Module integration branch (`feat/mod-<id>-<module>`): pushing the first slice opens a Draft PR targeting `main` (`Closes #<module-spec>`), intermediate slices push to that same Draft PR, and completing the final `[module-acceptance]` ticket (or an unsplit Module Spec) updates the body via [pr](https://aihero.dev/skills-pr) and marks it ready for review. On an offline `.scratch/` tracker with no remote, `implement` skips PR creation, closes slices on the branch, and closes the Module Spec once you let it merge into the base branch.
 
 **Can I keep the review out of the run?**
 

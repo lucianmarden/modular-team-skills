@@ -23,8 +23,8 @@ Type `/test-module`, or let [implement](https://aihero.dev/skills-implement) and
 
 The verifier runs in two gated stages so implementation details cannot bias what gets tested:
 
-1. **Stage A (blind matrix)**: reading only the global `GLOSSARY.md` (never module-internal `<module-root>/docs/GLOSSARY.md` or `<module-root>/docs/adr/`), the Module Spec, the Feature Spec contracts (`C-xx@vN`), and the public entrypoint signatures, the verifier writes a four-dimensional test matrix to a temporary file covering functional user stories, provided contract invariants, declared error modes, and consumed contract boundary faults.
-2. **Stage B (audit and execution)**: operating under [module-isolation](https://aihero.dev/skills-module-isolation), the verifier audits existing tests for tautological assertions, internal coupling, and mock drift, adds missing black-box tests through the public entrypoint, and executes the suite.
+1. **Stage A (blind matrix)**: reading only the global `GLOSSARY.md` and `docs/adr/` (never a module's internal glossary or ADRs), the Module Spec, the Feature Spec contracts (`C-xx@vN`), and the public entrypoint signatures, the verifier writes a four-dimensional test matrix to a temporary file covering functional user stories, provided contract invariants, declared error modes, and consumed contract boundary faults.
+2. **Stage B (audit and execution)**: operating under [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md), the verifier audits existing tests for tautological assertions, internal coupling, and mock drift, adds missing black-box tests through the public entrypoint, and executes the suite.
 
 ## Common questions
 
@@ -45,4 +45,4 @@ It never weakens a spec-derived assertion, and in standalone runs it never commi
 
 ## Where it fits
 
-`test-module` sits between [tdd](https://aihero.dev/skills-tdd) (author-driven red-green micro-cycles) and [code-review](https://aihero.dev/skills-code-review) (static diff audit) at the close of a module build in [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec). Once it and `code-review` pass, [pr](https://aihero.dev/skills-pr) marks the module PR ready for review, and merging that PR closes the Module Spec to unblock the downstream Composition slice emitted by [to-module-specs](https://aihero.dev/skills-to-module-specs). See [ask-matt](https://aihero.dev/skills-ask-matt) for the complete flow map.
+`test-module` sits between [tdd](https://aihero.dev/skills-tdd) (author-driven red-green micro-cycles) and [code-review](https://aihero.dev/skills-code-review) (static diff audit) at the close of a module build in [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec). Once it and `code-review` pass, [pr](https://aihero.dev/skills-pr) marks the module PR ready for review, and merging that PR closes the Module Spec to unblock the downstream Composition slice emitted by [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md). See [ask-matt](https://aihero.dev/skills-ask-matt) for the complete flow map.

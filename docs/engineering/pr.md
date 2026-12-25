@@ -1,12 +1,12 @@
 ## What it does
 
-`pr` shapes and delivers a pull request (or GitLab merge request) body: a **Summary** visual that shows the change, **Module & Contract Scope** that records owned-scope compliance, versioned contracts, and per-line `Closes #` gate links, **Evidence** that it works, and a **Merge Danger** call on how risky it is to land.
+`pr` shapes and delivers a pull request body: a **Summary** visual that shows the change, **Module & Contract Scope** that records owned-scope compliance, versioned contracts, and per-line `Closes #` gate links, **Evidence** that it works, and a **Merge Danger** call on how risky it is to land.
 
-The summary is a visual, not a paragraph. A default PR body describes the diff in prose; this one picks the **smallest view** that makes the key point clear (pseudocode, a call tree, a component tree, a file tree, a Mermaid diagram, or a shaped diff) and stops at PR publication rather than triaging review comments after the PR opens. On GitHub and GitLab trackers, [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec) pair it with a Draft-to-Ready lifecycle so cross-module gate issues (`seam-skeleton`, `module-spec`, `contract-impl`, and `composition`) close automatically via `Closes #<n>` only when the PR merges into the default base branch.
+The summary is a visual, not a paragraph. A default PR body describes the diff in prose; this one picks the **smallest view** that makes the key point clear (pseudocode, a call tree, a component tree, a file tree, a Mermaid diagram, or a shaped diff) and stops at PR publication rather than triaging review comments after the PR opens. On a GitHub tracker, [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec) pair it with a Draft-to-Ready lifecycle so cross-module gate issues (`seam-skeleton`, `module-spec`, `contract-impl`, and `composition`) close automatically via `Closes #<n>` only when the PR merges into the default base branch.
 
 ## When to reach for it
 
-Type `/pr`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically whenever writing, opening, or updating a PR or MR body.
+Type `/pr`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically whenever writing, opening, or updating a PR body.
 
 | Your situation | Reach for |
 | --- | --- |
@@ -19,8 +19,8 @@ Type `/pr`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) re
 Four sections on modular builds (omit `Module & Contract Scope` only on standalone non-modular changes):
 
 - **Summary**: one or more small visuals, each placed next to the short text it supports. Use one, sometimes several, rarely all of them. Keep only the calls, files, props, and boundaries the reviewer needs.
-- **Module & Contract Scope**: the module's **owned scope** root glob (verified clean against the base branch), `Provided` and `Consumed` contract versions (`C-xx@vN`), and per-line two-tier `Closes #<gate-issue>` keywords (putting `Closes #<parent-spec>` and any implemented child `Closes #<contract-impl>` on a module or sliced single-module spec PR, and placing `Closes #<feature-spec>` exclusively on the mandatory closing `composition` PR of a multi-module Feature Spec).
-- **Evidence**: a before and after (plus the [test-module](https://aihero.dev/skills-test-module) black-box matrix pass count when closing out a module). A screenshot is the strongest evidence when the change is visual and the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can take one. Otherwise, use the exact test that failed and now passes, written as pseudocode, or the console output that changed.
+- **Module & Contract Scope**: the module's **owned scope** root glob (verified clean against the base branch), `Provided` and `Consumed` contract versions (`C-xx@vN`), and per-line two-tier `Closes #<gate-issue>` keywords (putting `Closes #<parent-spec>` and a line for each `contract-impl` or `bug` child that landed on the branch on a module or sliced single-module spec PR, and placing `Closes #<feature-spec>` exclusively on the mandatory closing `composition` PR of a multi-module Feature Spec).
+- **Evidence**: a before and after (plus the [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) black-box matrix pass count when closing out a module). A screenshot is the strongest evidence when the change is visual and the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can take one. Otherwise, use the exact test that failed and now passes, written as pseudocode, or the console output that changed.
 - **Merge Danger**: whether the change is a **one-way door** or a **two-way door**, and its **blast radius**. A two-way door is cheap to reverse; a one-way door (a destructive migration, a public API removal, a hard-to-reverse decision) is not. Blast radius names what could break if the change is wrong: layout shift, consumers of an API, mobile responsiveness.
 
 The door call is the leading idea. It changes "is this safe to merge?" from a gut feeling into a stated claim the reviewer can disagree with. It also tells them where to spend their [human review](https://www.aihero.dev/ai-coding-dictionary/human-review). Skim a two-way door with a small blast radius, and read a one-way door slowly.
@@ -33,7 +33,7 @@ Not blindly, and that is the point of stating it. The agent that wrote the chang
 
 **Does it open the PR for me?**
 
-When driven by [implement](https://aihero.dev/skills-implement) or [implement-spec](https://aihero.dev/skills-implement-spec) on a GitHub or GitLab tracker, yes: the first push on a Module integration branch opens a Draft PR (`Closes #<module-spec>`), and module completion rewrites the body with `pr` and marks it ready for review (`gh pr ready` / `glab mr update --ready`). When you invoke `/pr` standalone, it formats the body and updates or creates the PR as you ask.
+When driven by [implement](https://aihero.dev/skills-implement) or [implement-spec](https://aihero.dev/skills-implement-spec) on a GitHub tracker, yes: the first push on a Module integration branch opens a Draft PR (`Closes #<module-spec>`), and module completion rewrites the body with `pr` and marks it ready for review (`gh pr ready`). When you invoke `/pr` standalone, it formats the body and updates or creates the PR as you ask.
 
 **Won't it just produce another wall of text and diagrams?**
 
@@ -45,7 +45,7 @@ Neither, by default. `pr` has its own template and does not look for `.github/pu
 
 **Is the output HTML? Why doesn't the Mermaid diagram render?**
 
-The output is a markdown PR body, not an HTML page. GitHub and GitLab render Mermaid blocks in a PR description, but a terminal does not, so the diagram looks like raw text while the agent is still showing it to you locally. Users on CLI harnesses have worked around that with an ASCII Mermaid renderer or by having the agent attach an HTML version to the PR. Mermaid is one of six views. A call tree, file tree or shaped diff reads the same everywhere.
+The output is a markdown PR body, not an HTML page. GitHub renders Mermaid blocks in a PR description, but a terminal does not, so the diagram looks like raw text while the agent is still showing it to you locally. Users on CLI harnesses have worked around that with an ASCII Mermaid renderer or by having the agent attach an HTML version to the PR. Mermaid is one of six views. A call tree, file tree or shaped diff reads the same everywhere.
 
 **Can it sort through the review comments that come back?**
 

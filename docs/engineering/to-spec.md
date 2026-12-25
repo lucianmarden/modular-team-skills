@@ -15,7 +15,7 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 | You haven't decided anything yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) first |
 | Decided, and the work fits one [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) | [implement](https://aihero.dev/skills-implement): skip the spec |
 | Decided, single-module build spanning several sessions | `/to-spec`, then [to-tickets](https://aihero.dev/skills-to-tickets) |
-| Decided, multi-module team build | `/to-spec` (`feature-spec`), then [to-module-specs](https://aihero.dev/skills-to-module-specs) |
+| Decided, multi-module team build | `/to-spec` (`feature-spec`), then [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) |
 | A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | `/to-spec #<map_issue>` (publishes a root delivery spec citing `Derived from #<map_issue>` and offers to close the map) |
 
 ## Prerequisites
@@ -30,7 +30,7 @@ So the spec does not validate or decide anything. It records what you decided, i
 
 ## Seams and module contracts before prose
 
-Before it writes anything, `to-spec` sketches the module partition, any versioned **interface contracts** (`C-01@v1`), and the **seams** where the feature will be tested, then checks them with you. It prefers keeping cohesive work inside one deep module; when multiple modules participate, it locks their disjoint owned-scope root globs, acyclic dependency direction, composition-root ownership, and versioned seam contracts, tagging the parent `feature-spec` (without `ready-for-agent`) so [to-module-specs](https://aihero.dev/skills-to-module-specs) can fan out unassigned Module Specs safely.
+Before it writes anything, `to-spec` sketches the module partition, any versioned **interface contracts** (`C-01@v1`), and the **seams** where the feature will be tested, then checks them with you. It prefers keeping cohesive work inside one deep module; when multiple modules participate, it locks their disjoint owned-scope root globs, acyclic dependency direction, composition-root ownership, and versioned seam contracts, tagging the parent `feature-spec` (without `ready-for-agent`) so [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) can fan out unassigned Module Specs safely.
 
 Other skills use those agreed seams later. [tdd](https://aihero.dev/skills-tdd) works only at seams you agreed in advance. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody agreed to shows up as a review finding. Both connections go through this document. That is why you should take the seam conversation seriously here, and not leave it for implementation.
 

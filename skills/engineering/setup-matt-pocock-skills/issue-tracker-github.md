@@ -4,23 +4,23 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Conventions
 
+- **Pin the repo first**: `gh` resolves `{owner}/{repo}` from the git remotes, and in a fork or a clone with an `upstream` remote it can pick the wrong one. Before the first write of a session, check `gh repo view --json nameWithOwner`; if it is not the user's repo, run `gh repo set-default <owner>/<repo>`.
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --json number,title,body,state,labels,assignees,comments`. To read native hierarchy and PR references (`gh` 2.94+), query `gh issue view <number> --json parent,subIssuesSummary,blockedBy,closedByPullRequestsReferences`; on older `gh` versions without those JSON fields, fall back to `gh api repos/<owner>/<repo>/issues/<number>` (for `sub_issues_summary` and `issue_dependencies_summary`) and `gh api repos/<owner>/<repo>/issues/<number>/parent` (returns 404 at the root).
-- **List issues**: `gh issue list --state open --json number,title,body,labels,assignees,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], assignees: [.assignees[].login], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` on line 1 of the child body.
-- **Decoupled trees (2-level exploration + capped 3-level delivery) and ancestor traversal**: GitHub supports multi-level sub-issues natively; keep planning and delivery in two separate, pure sub-issue trees rather than nesting delivery specs under a `wayfinder:map`:
-  - **Exploration tree (2 levels)**: `wayfinder:map` -> `wayfinder:<type>` decision tickets (`research`, `prototype`, `grilling`, `task`).
-  - **Delivery tree (capped at 3 levels, no recursive sub-module nesting)**: `L1 feature-spec` (top-level delivery root, citing `Derived from #<map>` when born from wayfinding) -> `L2 seam-skeleton / module-spec / composition / interface-change / standalone contract-impl` -> `L3 intra-module slice tickets / [module-acceptance] / in-flight contract-impl` (a sliced single-module spec without a multi-module `feature-spec` acts as its own root with child slice tickets directly beneath it).
-  - Given any leaf or child delivery issue, walk its parent upward (`gh issue view <number> --json parent` or `gh api repos/<owner>/<repo>/issues/<number>/parent`, falling back to line-1 `Part of #<parent>`) to deterministically locate the enclosing `module-spec` (or single-module spec) and `feature-spec`.
-- **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+), and remove one with `gh issue edit <child> --remove-blocked-by <blocker>`. Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
-- **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
+- **Read an issue**: `gh issue view <number> --json number,title,body,state,labels,assignees,comments`. For hierarchy and blockers (`gh` 2.94+): `gh issue view <number> --json parent,subIssues,subIssuesSummary,blockedBy`. On older `gh`, read `gh api repos/{owner}/{repo}/issues/<number>` (`sub_issues_summary`, `issue_dependencies_summary`) and `gh api repos/{owner}/{repo}/issues/<number>/parent` (404 at the root).
+- **List issues**: `gh issue list --state open --limit 200 --json number,title,body,labels,assignees,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], assignees: [.assignees[].login], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
+- **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <child> --parent <parent>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/{owner}/{repo}/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` on line 1 of the child body.
+- **List sub-issues**: `gh api --paginate repos/{owner}/{repo}/issues/<n>/sub_issues --jq '.[] | {number, title, state, labels: [.labels[].name]}'`.
+- **Two separate trees**: never nest delivery specs under a `wayfinder:map`.
+  - **Exploration tree (2 levels)**: `wayfinder:map` -> `wayfinder:<type>` decision tickets.
+  - **Delivery tree (3 levels at most)**: `L1 feature-spec` (citing `Derived from #<map>` when born from wayfinding) -> `L2 seam-skeleton / module-spec / composition / interface-change / contract-impl / bug` -> `L3 slice tickets / [module-acceptance] / contract-impl / bug` under a `module-spec`. A single-module spec is its own root, with its slices directly beneath it.
+  - From any child, walk `parent` upward to find the enclosing `module-spec` (or single-module spec) and `feature-spec`.
+- **Blocking**: GitHub's **native issue dependencies**. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+); remove one with `--remove-blocked-by <blocker>`. Older `gh`: `gh api --method POST repos/{owner}/{repo}/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the numeric **database id** (`gh api repos/{owner}/{repo}/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line in the child body, below any `Part of` line. A ticket is unblocked when every blocker is closed.
+- **Count open blockers**: `gh api repos/{owner}/{repo}/issues/<n> --jq .issue_dependencies_summary.blocked_by` (0 means startable).
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
-Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
-
-File issues only into the user's own repo. Never file into `mattpocock/skills` or `lucianmarden/modular-team-skills` (the repos these skills come from) unless the user owns the target repo. In a fork, `gh` can default to the upstream parent, so before the first `gh issue create` of a session, check the target with `gh repo view --json nameWithOwner` and confirm it with the user if it is not their repo.
+File issues only into the user's own repo. Never file into `mattpocock/skills` or `lucianmarden/modular-team-skills` (the repos these skills come from) unless the user owns the target repo.
 
 ## Structural and category labels
 
@@ -29,46 +29,126 @@ Ensure these labels exist (create on demand with `gh label create <name> --force
 - `feature-spec`: multi-module parent Feature Spec holding the module partition and authoritative versioned interface contracts (`C-01@v1`). Never carries `ready-for-agent`.
 - `module-spec`: self-contained per-module spec issued under a Feature Spec.
 - `seam-skeleton`: prerequisite signature-only stub issue landed on the base branch before parallel module specs unblock.
-- `composition`: closing slice that wires concrete modules at the composition root once all participating `module-spec` issues close.
-- `interface-change`: cross-module Interface Change Request (ICR) category label. Never carries `ready-for-agent`; once approved in `/triage`, a spawned implementation issue carries `contract-impl` and `ready-for-agent`.
-- `contract-impl`: cross-module contract-implementation issue spawned when `/triage` approves an `interface-change`. Always follows Tier 2 closing (never closed before merging into the base branch).
+- `composition`: closing slice that wires concrete modules at the composition root once every participating `module-spec` closes.
+- `interface-change`: cross-module Interface Change Request (ICR). Never carries `ready-for-agent`.
+- `contract-impl`: implementation issue spawned when `/triage` approves an `interface-change`.
+- `module:<name>`: one per module. In a repo with more than one module, put it on every issue that edits that module (`module-spec`, single-module spec, slice, `contract-impl`, `bug`), and on a `seam-skeleton` or `composition` once per module it edits. It is what makes a claim exclusive to a **module**, across Feature Specs, rather than to one issue.
+
+## Delivery lifecycle
+
+This section is the single source of truth for branches, tiers and closing. Skills refer to its operations by name.
+
+| Issue | Tier | Branch | Closes when |
+| --- | --- | --- | --- |
+| Slice ticket under a spec | 1 | the spec's **Module integration branch** | its commits are pushed to that branch |
+| `[module-acceptance]` | 1 | same | the module PR has been marked Ready |
+| `contract-impl` or `bug` **under an open spec** | 2 | same | the module PR merges |
+| `module-spec`, single-module spec | 2 | `feat/mod-<spec-number>-<module>` | its PR merges |
+| `seam-skeleton` | 2 | `feat/seam-<number>` | its PR merges |
+| `contract-impl` under a `feature-spec` or with no parent | 2 | `feat/icr-<number>-<module>` | its PR merges |
+| Any other code issue | 2 | `feat/issue-<number>-<slug>` or `fix/issue-<number>-<slug>` | its PR merges |
+| `composition` | 2 | `feat/comp-<number>` | its PR merges, which also closes the `feature-spec` |
+
+- **Tier 1 closes on push**: `gh issue comment <ticket> --body "Landed on <branch> (<sha>), tracked in PR #<pr>." && gh issue close <ticket>`. This unblocks the next slice with no review wait.
+- **Tier 2 closes only on merge**: never run `gh issue close` on it before its PR merges into the base branch. A child issue labelled `contract-impl` or `bug` is **always** Tier 2, because other modules may be waiting for it. It counts as **landed** once its commits are on the branch and the module PR body carries its own `Closes #<n>` line.
+- **Same-PR rule**: never add a `blocked-by` edge from an issue to a Tier 2 issue delivered by the **same PR**. The blocker would close only on a merge that itself waits for the blocked issue. Order work inside one module by checking what has **landed**, as the **Ready gate** does.
+- Non-code issues (`wayfinder` decision tickets, resolved ICRs, `wontfix` rejections) close directly with `gh issue close`.
+
+**Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"`. Never commit directly to it. Compare against the **base ref** `origin/$BASE`, after `git fetch origin`; the local `$BASE` may be stale. GitHub acts on `Closes #<n>` only when a PR merges into the **default branch**, and only while the repo's auto-close setting is on. Otherwise close Tier 2 issues by hand after `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'` prints `true`.
+
+**Open PR lookup**: `gh issue view --json closedByPullRequestsReferences` returns no PR state, so query it directly:
+
+```bash
+gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=<n> -f query='
+query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){issue(number:$n){
+  closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number state isDraft headRefName}}}}}' \
+  --jq '.data.repository.issue.closedByPullRequestsReferences.nodes'
+```
+
+`state` is `OPEN`, `MERGED` or `CLOSED` (closed without merging).
+
+**Get the branch**: run `git fetch origin`, then take the first that exists: the `headRefName` of the open PR; `origin/<canonical branch>`; a local `<canonical branch>`; a new branch from `origin/$BASE`.
+
+**Draft PR**: open it on the first push that puts the branch ahead of the base ref:
+`gh pr create --draft --base "$BASE" --head "<branch>" --title "[<module>] <summary>" --body "Closes #<number>"`.
+If the repo's plan has no draft PRs, push the branch without a PR and open the PR at the **Ready gate**.
+
+**Closing keywords**: GitHub ignores every number after the first in `Closes #10, #11`. Write one `Closes #<n>` line per Tier 2 issue. Only the `composition` PR closes a `feature-spec`.
+
+**Ready gate**: run every check before `gh pr ready <pr>`. If one fails, leave the PR in Draft and report which.
+
+1. The **Holder check** prints `$ME`.
+2. The issue being delivered has 0 open blockers.
+3. For a spec: every open sub-issue except `[module-acceptance]` is a Tier 2 child that has **landed**.
+4. The contract versions the code was built against are the current versions in the `feature-spec`.
+5. For a `composition`: every module in the partition table has a closed `module-spec`, and the `composition` is the only open sub-issue of the `feature-spec`.
+
+Then run `gh pr ready <pr>` and repeat checks 2, 3 and 5 once. If something was attached in between, run `gh pr ready <pr> --undo` and handle it. Close the `[module-acceptance]` ticket last.
+
+**Rollback** (a PR was closed without merging): `/triage` finds these and asks the maintainer to pick one.
+
+- **Revive**: `gh pr reopen <pr>`, then `gh pr ready <pr> --undo`. Tier 1 children stay closed, because their commits are still on the branch.
+- **Discard**: remove every assignee from the spec and **all** its children, open and closed; `gh issue reopen` each Tier 1 child; then move the old branch aside so the canonical name is free: `git fetch origin && git push origin "refs/remotes/origin/<branch>:refs/heads/abandoned/<branch>" ":refs/heads/<branch>"`. Anyone with a local copy of the old branch must rename it too.
+
+**Global domain docs** (root `GLOSSARY.md` / root `docs/adr/`, outside a `seam-skeleton`) land through a small docs PR from `docs/<slug>-domain`.
 
 ## Claiming
 
-Agile pull coordination uses the issue's `assignees` field as an execution lease so two developers never build the same issue at once.
+The `assignees` field is an execution lease. The unit of lease is a spec: a `module-spec` or single-module spec and all its children have one holder, and so does everything else carrying the same `module:<name>` label.
 
-- **Current user**: `ME="$(gh api user --jq .login)"`.
-- **List unclaimed pull-ready items**: `gh issue list --state open --label ready-for-agent --search "no:assignee" --json number,title` is a fast discovery hint (search indexing lags by seconds, and `gh issue list --assignee ""` does not filter unassigned issues). Verify each candidate authoritatively with direct reads confirming zero assignees, zero open blockers, zero open linked PRs, and either zero sub-issues (unsplit leaf) **or** remaining open sub-issues on a released `module-spec` / sliced single-module spec (`completed < total`, pulled as a module unit; when `total > 0` and `completed == total`, all Tier 1 slices finished and the spec is either in PR review or awaiting `/triage` rollback):
-  `gh api repos/{owner}/{repo}/issues/<n> --jq 'select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0 and ((.sub_issues_summary.total // 0) == 0 or (.sub_issues_summary.completed // 0) < (.sub_issues_summary.total // 0))) | "#\(.number) \(.title)"'` and `gh issue view <n> --json closedByPullRequestsReferences --jq '[.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN")] | length == 0'`. Never pull an unassigned child ticket whose parent `module-spec` is unclaimed without claiming the parent `module-spec` first.
-- **Pre-claim check**: read `gh issue view <n> --json state,assignees` (and if `<n>` references a parent `module-spec`, check its assignees too).
-  - If `state != "OPEN"`, stop and report that `<n>` is already closed.
-  - If `assignees` already contains only `$ME`, resume work (idempotent re-entry across sessions).
-  - If `assignees` (or the parent `module-spec`'s `assignees`) contains another login, **hard-stop**: tell the user who currently holds the claim and do not start work unless the user explicitly confirms a handoff takeover.
-- **Claim and deterministic tie-break**: as the session's **first write** before exploring or editing code, run `gh issue edit <n> --add-assignee "@me"`, then immediately read back `gh issue view <n> --json assignees --jq '[.assignees[].login]'`.
-  - If the list equals `[$ME]`, the claim succeeded.
-  - If `length > 1` (a teammate claimed in the same second), break the tie deterministically using the earliest `assigned` event timestamp, breaking exact timestamp ties by lexicographic `login`:
-    `WINNER="$(gh api repos/{owner}/{repo}/issues/<n>/events --jq '[.[] | select(.event == "assigned") | {who: .assignee.login, at: .created_at}] | sort_by(.at, .who) | .[0].who')"`.
-    If `$WINNER != $ME`, run `gh issue edit <n> --remove-assignee "@me"`, stop, and tell the user that `@$WINNER` won the concurrent claim.
-- **Propagate active lease to child tickets**: when splitting an already-claimed `module-spec` (or single-module spec) into child issues via `/to-tickets`, pass `--assignee "$ME"` on `gh issue create --parent <parent-spec> --assignee "$ME" ...` (and when claiming a previously split, released `module-spec`, propagate `--add-assignee "@me"` across its open sub-issues) so sibling developers never pull slices inside an actively leased module.
-- **Lease re-check**: immediately before the first `git commit` and again before `git push` or merge, verify `gh issue view <n> --json assignees` still includes `$ME`. If the lease was reassigned away, hard-stop without pushing.
-- **Release and stale recovery (cascades to open child tickets)**: a `module-spec` (or sliced single-module spec) is the unit of lease. To release an unfinished module back to the agile pull pool, remove your assignee from the parent spec **and** from every still-open sub-issue beneath it (`gh issue edit <id> --remove-assignee "@me"`). For stale claims with no activity over the team's agreed window, a maintainer first checks `gh issue view <n> --json closedByPullRequestsReferences` during `/triage`: **never** release a claim whose PR is open and awaiting review; only reassign or cascade-release an assignee after confirming there is no open PR awaiting review and no active work.
+**Current user**: `ME="$(gh api user --jq .login)"`.
 
-## PR delivery and two-tier closing
+**Pull pool** (unclaimed, startable work):
 
-Code changes coordinate across teammates through branches and GitHub Pull Requests so downstream issues never unblock before upstream code actually lands on the base branch.
+```bash
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -f query='
+query($owner:String!,$repo:String!,$endCursor:String){repository(owner:$owner,name:$repo){
+  issues(first:50,after:$endCursor,states:OPEN,labels:["ready-for-agent"],orderBy:{field:CREATED_AT,direction:ASC}){
+    pageInfo{hasNextPage endCursor}
+    nodes{number title assignees(first:10){nodes{login}} parent{labels(first:20){nodes{name}}}
+      issueDependenciesSummary{blockedBy} subIssuesSummary{total completed}
+      closedByPullRequestsReferences(first:20){nodes{state isDraft}}}}}}' \
+  --jq '.data.repository.issues.nodes[] | select(
+    (.assignees.nodes | length) == 0
+    and .issueDependenciesSummary.blockedBy == 0
+    and ([.parent.labels.nodes[]?.name] | any(IN("module-spec","ready-for-agent")) | not)
+    and ([.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN" and (.isDraft | not))] | length) == 0
+    and (.subIssuesSummary.total == 0 or .subIssuesSummary.completed < .subIssuesSummary.total)
+  ) | "#\(.number) \(.title)"'
+```
 
-- **Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"` (the repository's default branch, typically `main`). Never commit directly to `$BASE`. GitHub only auto-closes `Closes #<n>` keywords when a PR merges into the repository's **default branch**; if a project explicitly overrides `$BASE` to a non-default branch, Tier 2 issues must be closed manually (`gh issue close <n>`) **only after** confirming `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'`.
-- **Canonical flat branch formulas and PR lookup**:
-  - `module-spec` or sliced single-module spec (plus all child slice tickets and any in-flight child `contract-impl` or bug sub-issues under it): share **one Module integration branch** named `feat/mod-<spec-number>-<module>` (flat under `feat/` to avoid git ref directory collisions), backed by **one PR** targeting `$BASE`. Before creating a branch or Draft PR, look up any existing open PR referencing `#<spec-number>` (`gh issue view <spec-number> --json closedByPullRequestsReferences --jq '[.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN")]'` or `gh pr list --head "<branch>" --state open --json number,headRefName`): reuse its branch if found, otherwise open a Draft PR on the first push ahead of `$BASE`:
-    `gh pr create --draft --base "$BASE" --head "<branch>" --title "[<module>] <summary>" --body "Closes #<spec-number>"`.
-  - `seam-skeleton`: branch `feat/seam-<number>`, PR targeting `$BASE` with `Closes #<seam-skeleton>`.
-  - `composition` (mandatory closing gate of every multi-module `feature-spec`): branch `feat/comp-<number>`, PR targeting `$BASE` with `Closes #<composition>` and a separate `Closes #<feature-spec>` line (`composition` is the sole PR that closes a multi-module `feature-spec`).
-  - Standalone `contract-impl` (no open Draft parent `module-spec`), bug, or unsliced standalone issue: branch `feat/icr-<number>-<module>`, `feat/issue-<number>-<slug>`, or `fix/issue-<number>-<slug>`, PR targeting `$BASE` with `Closes #<number>`.
-  - Global domain documentation updates (root `GLOSSARY.md` / root `docs/adr/` outside a `seam-skeleton`): branch `docs/<slug>-domain`, merged via a lightweight docs PR targeting `$BASE`.
-  - **Multi-issue closing syntax**: GitHub does **not** parse comma-separated lists like `Closes #10, #11`. Repeat the keyword for every issue (`Closes #10` on its own line, `Closes #11` on the next line).
-- **Two-tier closing and rollback rule**:
-  1. **Tier 1 (Intra-module child slice tickets without `contract-impl`, including `[module-acceptance]`)**: blocked only by sibling tickets of the same `module-spec` (or sliced single-module spec) held by `$ME`. Close each child slice ticket via `gh issue comment <ticket> --body "Landed on <branch> (<sha>), tracked in PR #<pr>." && gh issue close <ticket>` **immediately after its commits are pushed to the Module integration branch**. This unblocks the next intra-module ticket with zero PR-approval wait while the parent spec remains open. **Rollback**: if a module PR is closed unmerged or abandoned, `/triage` flags it and runs `gh issue reopen <ticket>` on every Tier 1 child ticket closed on that unmerged branch.
-  2. **Tier 2 (Cross-module synchronization gates: `seam-skeleton`, `module-spec`, sliced or unsliced single-module specs, every `contract-impl` issue whether standalone or a sub-issue of an in-flight `module-spec`, `composition`, and standalone code/bug issues)**: **never run `gh issue close` before the PR merges into `$BASE`**. Keep a separate `Closes #<number>` line for each Tier 2 issue in the PR body (when an in-flight module implements a child `contract-impl` or cross-module bug sub-issue, append `Closes #<sub-issue>` to the module PR body), update the body with the `pr` skill, and run `gh pr ready <pr>` once verification and `code-review` pass. GitHub closes `#<number>` automatically when the PR merges into `$BASE`. (Non-code issues such as `wayfinder` decision tickets and `/triage` `wontfix` rejections still close directly via `gh issue close`.)
+It hides children of a spec (claim the spec instead) and work whose PR is in review. An unclaimed spec with an open **Draft** PR was released part-way: it is pullable, and its next holder continues on that PR's branch.
+
+**Holder check**: prints who holds the lease, or nothing. When two people are assigned, the holder is whoever's **current** assignment is older; assignments that were since removed do not count.
+
+```bash
+HOLDER='[.. | objects | select(has("assignees")) | . as $i | $i.assignees.nodes[].login as $who
+  | {who: $who, at: ([$i.timelineItems.nodes[] | select(.assignee.login == $who) | .createdAt] | max)}]
+  | group_by(.who) | map(min_by(.at)) | sort_by(.at, .who) | .[0].who // ""'
+FIELDS='assignees(first:10){nodes{login}} timelineItems(last:100,itemTypes:[ASSIGNED_EVENT]){nodes{... on AssignedEvent{createdAt assignee{... on Actor{login}}}}}'
+# the issue itself
+gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=<n> --jq "$HOLDER" -f query="query(\$owner:String!,\$repo:String!,\$n:Int!){repository(owner:\$owner,name:\$repo){issue(number:\$n){$FIELDS}}}"
+# its module: run this too when the issue carries a module:<name> label
+gh api graphql -F owner='{owner}' -F repo='{repo}' -f label="module:<name>" --jq "$HOLDER" -f query="query(\$owner:String!,\$repo:String!,\$label:String!){repository(owner:\$owner,name:\$repo){issues(first:100,states:OPEN,labels:[\$label]){nodes{$FIELDS}}}}"
+```
+
+You hold the lease only when every command you ran prints `$ME`.
+
+**Claim**: the session's first write, before exploring or editing code.
+
+1. **Resolve the unit.** For a child of a `module-spec` or single-module spec, claim the parent spec; the child follows from step 5.
+2. **Pre-claim check.** Hard-stop and report the reason if the issue is not `OPEN`, if a **Holder check** prints another login, or if the issue you are about to build has open blockers (name them). Planning on a spec (`/grill-with-docs`, `/to-tickets`) may go ahead while it is blocked; writing code may not. If you already hold it, resume.
+3. **Write**: `gh issue edit <n> --add-assignee "@me"`.
+4. **Holder check again.** If it prints another login, that person won: run `gh issue edit <n> --remove-assignee "@me"`, stop, and tell the user who holds it.
+5. **Cascade**: `gh issue edit <child> <child> ... --add-assignee "@me"` on every open sub-issue. When `/to-tickets` creates children of a spec you hold, pass `--assignee "@me"`.
+
+**Lease re-check**: before the first `git commit`, and again before `git push` or a merge, run the **Holder check**. If it does not print `$ME`, hard-stop without pushing. Being listed among the assignees is not enough.
+
+**Handoff**: only when the user explicitly confirms the takeover. Remove the previous holder first (`gh issue edit <n> <child> ... --remove-assignee <login>`), then **Claim**. While both are assigned, the previous holder keeps winning the check.
+
+**Release**: push your commits, then remove your assignee from the spec and **every** sub-issue, open or closed. Leave the Draft PR open for the next holder.
+
+**Stale recovery**: during `/triage`, a maintainer may release someone else's claim after confirming there is no active work. Never release a claim whose PR is open and Ready.
 
 ## Pull requests as a triage surface
 
@@ -94,9 +174,10 @@ Read it as in **Read an issue** above.
 
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
 
+- **Labels**: `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`. `gh issue create --label` fails on a missing label, so create any that are absent with `gh label create <name> --force`.
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
 - **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open decision sub-issues (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`) with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and ([.labels[].name] | any(IN("wayfinder:research","wayfinder:prototype","wayfinder:grilling","wayfinder:task"))) and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee "@me"`, followed by the tie-break check under **Claiming**, as the session's first write.
+- **Claim**: `gh issue edit <n> --add-assignee "@me"`, followed by the **Holder check** under **Claiming**, as the session's first write. If another login holds it, remove yourself and take the next frontier ticket.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then re-fetch the latest map body (`gh issue view <map> --json body --jq .body`) and merge a context pointer (gist + link) under `## Decisions so far` before writing back (`gh issue edit <map> --body ...`).

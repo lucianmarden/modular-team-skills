@@ -23,11 +23,13 @@ Before writing production code or tests, identify from the **Module spec**, tick
 
 **Prerequisite seam-skeleton exemption:** An issue carrying the `seam-skeleton` label exists solely to land public entrypoint type definitions and unimplemented signature stubs on the base branch before parallel module branches split. A `seam-skeleton` issue may touch multiple modules' public entrypoints, and must contain zero business logic.
 
+**Composition exemption:** An issue carrying the `composition` label may edit only the composition-root paths and cross-module end-to-end tests listed in its body. It wires modules through their public entrypoints and never edits a module's internals. If wiring exposes a defect inside a module, file it as a `bug` (or an ICR when the contract itself is wrong) and make it a blocker of the `composition`.
+
 If no **Owned scope** is declared and the repository contains multiple modules, state the inferred single-module root glob and confirm it with the user before editing.
 
 ## 2. Edit inside owned scope and cross seams cleanly
 
-- **Edit only within Owned scope** (plus paths explicitly allowed by the **Shared scope policy**). Module-tier domain docs (`<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/`, when `<module-root>` is strictly narrower than the repo or `GLOSSARY-MAP.md` context root) sit inside **Owned scope**, whereas root `/GLOSSARY.md`, root `/docs/adr/`, and any `GLOSSARY-MAP.md`-mapped bounded-context `GLOSSARY.md` / `<context-root>/docs/adr/` belong to the global tier and must not be modified on a single-module branch. Keep temporary research or scratch notes either inside **Owned scope** or in the OS temporary directory outside the repository worktree.
+- **Edit only within Owned scope** (plus paths explicitly allowed by the **Shared scope policy**). Module-tier domain docs sit inside **Owned scope**. Global-tier docs (root `/GLOSSARY.md`, root `/docs/adr/`, and any `GLOSSARY-MAP.md`-mapped context's `GLOSSARY.md` and `docs/adr/`) must not be modified on a single-module branch, unless the module is the whole repo. Keep temporary research or scratch notes either inside **Owned scope** or in the OS temporary directory outside the repository worktree.
 - **Import peer modules exclusively through their declared public entrypoints.** Never import internal files from another module, and preserve the one-way acyclic dependency direction defined in the spec.
 - **Test consumed contracts through contract-faithful doubles.** Build boundary fakes or adapters inside **Owned scope** directly from the frozen `Consumed` **Interface contract** (`C-xx@vN`) so work proceeds without waiting on peer module internals.
 - **Treat cross-module test breakage as a contract change (Hyrum's Law).** If an edit inside **Owned scope** causes another module's existing tests to fail, treat that failure as an **Interface contract** change: revert the breaking edit or file an **Interface change request**. Never edit another module's tests to make your change pass.
@@ -36,13 +38,14 @@ If no **Owned scope** is declared and the repository contains multiple modules, 
 
 Immediately before the first `git commit`, and again before `git push` or merge:
 
-1. Check every modified, committed, and untracked path against **Owned scope** and **Shared scope policy**:
+1. Check every modified, committed, and untracked path against **Owned scope** and **Shared scope policy**. Use the tracker doc's **base ref** (`origin/<base-branch>` on GitHub), freshly fetched: a stale local base branch lists teammates' merged files as if they were yours.
    ```bash
-   git diff --name-only --merge-base <base-branch>
+   git fetch origin   # skip when there is no remote
+   git diff --name-only --merge-base <base-ref>
    git ls-files --others --exclude-standard
    ```
-   Revert or relocate any file outside the permitted paths before committing.
-2. Run the tracker doc's **Lease re-check** operation to confirm your **Claim** (`assignee`) still belongs to you. If the issue was reassigned away, hard-stop without pushing.
+   Undo or relocate **your own** edits outside the permitted paths before committing. If a listed file was last changed by a commit you did not write (`git log <base-ref>..HEAD -- <path>`), do not revert it: the base ref is wrong or stale, so fix that first.
+2. Run the tracker doc's **Lease re-check**. If the lease is no longer yours, hard-stop without pushing.
 
 ## 4. Route contract changes through Interface Change Requests (ICR)
 
@@ -54,12 +57,17 @@ File an **Interface change request** whenever either side of a seam needs a cont
 Follow this exact sequence:
 
 1. **Leave peer modules untouched.** Discard any exploratory edits outside **Owned scope** (or breaking edits to a `Provided` contract).
-2. **Publish the ICR issue** to the configured **Issue tracker** using [INTERFACE-CHANGE-ISSUE.md](./INTERFACE-CHANGE-ISSUE.md). When an open parent **Feature spec** exists, attach the ICR as a Level 2 sub-issue of that **Feature spec** per the tracker doc's sub-issue convention (never under an unclaimed target **Module spec**, so leaf discovery stays intact) and add the ICR as a `blocked-by` blocker on the **Feature spec**'s open `composition` slice (if the **Feature spec** is already closed, publish the ICR as a top-level issue citing `Related to #<feature-spec>`). Apply the `interface-change` and `needs-triage` labels (or local fields). Never apply `ready-for-agent` to an ICR: `/triage` evaluates the blast radius first. If the target module's **Module spec** is currently open with an active assignee, mention that assignee on the ICR for visibility.
-3. **Park or adapt cleanly.** Record the ICR reference on your current ticket and report the blocked status to the user (or to the `/implement-spec` orchestrator, which marks the ticket `parked` while keeping your **Claim**).
+2. **Publish the ICR issue** to the configured **Issue tracker** using [INTERFACE-CHANGE-ISSUE.md](./INTERFACE-CHANGE-ISSUE.md), with the `interface-change` and `needs-triage` labels (or local fields). Never apply `ready-for-agent` to an ICR: `/triage` evaluates the blast radius first.
+   - **Open parent Feature spec**: attach the ICR as a Level 2 sub-issue of it (never under a **Module spec**) and add the ICR as a blocker on the open `composition`. If that `composition` already has a Ready PR, convert it back to Draft and comment why, because GitHub does not stop a blocked issue's PR from merging.
+   - **Closed or absent Feature spec**: publish the ICR as a top-level issue citing `Related to #<feature-spec>`.
+   - If the target module is currently claimed, mention its holder on the ICR.
+3. **Block your ticket on the ICR.** Add the ICR as a native blocker of the ticket you are working on (`gh issue edit <ticket> --add-blocked-by <icr>`, or its `Blocked by:` line locally), keep your **Claim**, and report the blocked status to the user (or to the `/implement-spec` orchestrator, which marks the ticket `parked`).
 
 ## 5. Resume safely after an ICR decision
 
 Closing an ICR issue does **not** by itself mean new code exists on the base branch:
 
-- **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the parent **Feature spec** and routes target-module work by live state (updating an open unclaimed **Module spec** in place, attaching a Tier 2 Level 3 `contract-impl` sub-issue assigned to the holder when the target **Module spec** is in flight with a Draft PR, or publishing an unassigned Tier 2 Level 2 `contract-impl` issue when the target module's PR is already Ready or closed), rewiring your blocked ticket to wait on that target issue. On GitHub/GitLab trackers, that target issue closes automatically when its PR/MR merges into the base branch: rebase or merge the latest base branch onto your **Module integration branch** to pick up the landed contract (or update your local contract double inside **Owned scope** against `C-xx@v(N+1)` once unblocked).
+- **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the parent **Feature spec** and records on the ICR which issue delivers it.
+  - **Another module delivers it**: your ticket is now blocked by that module's issue, which closes when its code reaches the base branch. Once unblocked, merge the latest base ref into your branch and update your contract double to `C-xx@v(N+1)`.
+  - **Your own module delivers it** (a provider-side change): your ticket is unblocked and now includes the new contract version. Implement it there.
 - **When `/triage` rejects an ICR (`wontfix`)**, it removes the blocker edge and posts the rejection rationale. Always read the closed ICR's resolution comment before resuming: on `wontfix`, implement within the existing contract inside **Owned scope** or escalate to the user; never code against a rejected proposal.

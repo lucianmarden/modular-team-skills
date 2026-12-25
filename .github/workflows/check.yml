@@ -26,3 +26,9 @@ jobs:
 
       - name: Check frontmatter
         run: npm run check-frontmatter
+
+      - name: Check changeset package names
+        run: |
+          # A changeset naming any other package makes the Release workflow fail.
+          bad=$(grep -L '^"modular-team-skills": ' .changeset/*.md | grep -v '/README.md$' || true)
+          if [ -n "$bad" ]; then echo "Wrong package name in:"; echo "$bad"; exit 1; fi
