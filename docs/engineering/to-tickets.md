@@ -37,7 +37,7 @@ The edges are the point of the artifact. They work in two ways, depending on the
 
 | Tracker | Where the edges live | How you work them |
 | --- | --- | --- |
-| Local markdown | Text in one file per ticket under `.scratch/<feature>/issues/<NN>-<slug>.md`, numbered blockers-first | Top to bottom, by hand |
+| Local markdown | Text in one file per ticket under `.scratch/<feature>/modules/<module>/issues/<NN>-<slug>.md` (or `.scratch/<feature>/issues/<NN>-<slug>.md` for single-module specs), numbered blockers-first | Top to bottom, by hand |
 | A real tracker (GitHub, Linear) | Native blocking links, or sub-issues where the tracker has them | Any ticket whose blockers are done is on the **frontier** and can be grabbed |
 
 The edges live in the ticket either way. The tracker only decides whether anything can act on them in parallel. `to-tickets` produces the artifact; running it (one session at a time, or a fleet) is your job, not the skill's.
@@ -86,7 +86,7 @@ The skill stops at the artifact, and there is no auto-dispatch mode. Either run 
 - The list comes back to you numbered, with a "Blocked by" line on each, before anything is published.
 - The ticket at the top has no blockers and can be started immediately.
 - Nothing in a ticket body is an internal file path or a line number, except the durable module owned-scope root glob, contract IDs, or a snippet a prototype produced.
-- When slicing a Module Spec, a closing `[module-acceptance]` ticket sits at the tail, blocked by every slice, ready to run [test-module](https://aihero.dev/skills-test-module) and mark the module PR ready so merging closes the Module Spec.
+- When slicing a Module Spec or single-module spec, a closing `[module-acceptance]` ticket sits at the tail, blocked by every slice, ready to run [test-module](https://aihero.dev/skills-test-module) and mark the module PR ready so merging closes the parent spec.
 - Each ticket reads like something a fresh session could finish without you in the room.
 - Prefactoring, where it found any, is at the front of the order rather than mixed into feature tickets.
 

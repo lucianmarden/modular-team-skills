@@ -34,7 +34,7 @@ When [to-tickets](https://aihero.dev/skills-to-tickets) splits a Module Spec int
 
 **What happens if I run `/test-module` standalone and it finds failing cases?**
 
-It never weakens a spec-derived assertion, and in standalone runs it never commits failing red tests onto a shared branch. Each failure is classified as a module implementation defect (reported with a repro or filed as a module bug), a cross-module contract gap (routed to an `interface-change` issue), or a [spec](https://aihero.dev/ai-coding-dictionary/spec) ambiguity escalated back to you.
+It never weakens a spec-derived assertion, and in standalone runs it never commits failing red tests onto a shared branch. Each failure is classified as a module implementation defect (reported with a repro or filed as a module bug), a cross-module contract gap (routed to an `interface-change` issue), or a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) ambiguity escalated back to you.
 
 ## It's working if
 

@@ -24,7 +24,7 @@ Domain docs split into a **global tier** (shared seams and external behaviour) a
     └── billing/                       <- Owned scope of the billing module
 ```
 
-If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html) in the DDD sense: each mapped context root (`src/<context>/GLOSSARY.md` and `src/<context>/docs/adr/`) acts as the global tier for the modules nested inside `src/<context>/<module>/`, while module-tier docs always live under `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` so context roots and module docs never share a path.
+If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html) in the DDD sense: each mapped context root (`src/<context>/GLOSSARY.md` and `src/<context>/docs/adr/`) acts as the global tier for that context. When a context encloses multiple sub-modules (`src/<context>/<module>/`), module-tier docs live under `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/`. When a mapped context root coincides 1:1 with a single module (`<context-root> == <module-root>`, with no nested sub-modules), **do not create a separate module tier**: `src/<context>/GLOSSARY.md` and `src/<context>/docs/adr/` remain context-global seam docs (landed via `docs/<slug>-domain` PRs, never modified on a single-module implementation branch).
 
 Create files lazily: only when you have something that clears the bar to write. Small modules need neither `<module-root>/docs/GLOSSARY.md` nor `<module-root>/docs/adr/`.
 

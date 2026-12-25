@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # To Tickets
 
-Break a single-module plan, spec, **Module spec**, or conversation into a set of **tickets**: tracer-bullet vertical slices inside one module's **Owned scope**, each declaring the tickets that **block** it, followed by a closing `[module-acceptance]` ticket when slicing a **Module spec**.
+Break a single-module plan, spec, **Module spec**, or conversation into a set of **tickets**: tracer-bullet vertical slices inside one module's **Owned scope**, each declaring the tickets that **block** it, followed by a closing `[module-acceptance]` ticket when slicing a **Module spec** or single-module spec.
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -36,7 +36,7 @@ Break the work into **tracer bullet** tickets strictly confined to the target mo
 - A completed slice is verifiable on its own through the module's public seam
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring inside **Owned scope** should be done first
-- When slicing a **Module spec**, append one final `[module-acceptance] Verify <module-name> against Module Spec` ticket blocked by every implementation slice ticket in that module; resolving that final ticket runs `/test-module` in `module` mode and performs two-tier close-out (closing the `[module-acceptance]` ticket and marking the module PR/MR ready with `Closes #<module-spec>` so merging into the base branch closes the **Module spec**, or closing directly in offline `.scratch/` mode)
+- When slicing a **Module spec** or a single-module spec, append one final `[module-acceptance] Verify <module-name> against spec` ticket blocked by every implementation slice ticket in that module; resolving that final ticket runs `/test-module` in `module` mode and performs two-tier close-out (closing the `[module-acceptance]` ticket and marking the module PR/MR ready with `Closes #<parent-spec>` so merging into the base branch closes the parent spec, or closing directly in offline `.scratch/` mode)
 
 </vertical-slice-rules>
 

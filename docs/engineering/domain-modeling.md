@@ -24,7 +24,7 @@ Reach for it when the *words* are the problem:
 None up front. The skill separates domain docs into two tiers and creates files lazily:
 
 - **Global tier (`/GLOSSARY.md` and `/docs/adr/`)** at the repo root (or per bounded-context root when a `GLOSSARY-MAP.md` exists). Holds shared cross-module terms, module-partition decisions, and external interface contract semantics, never internal module implementation mechanics.
-- **Module tier (`<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/`)** inside an individual module's **owned scope**. Created lazily only when a large module needs internal sub-concepts or module-internal implementation ADRs (for example, during `/grill-with-docs` on a Module Spec), so parallel module branches never collide on root files or bounded-context roots.
+- **Module tier (`<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/`)** inside an individual module's **owned scope** (whenever `<module-root>` sits narrower than the repo or `GLOSSARY-MAP.md` bounded-context root; if a bounded-context root coincides 1:1 with a single module, its docs remain context-global and no separate module tier is created). Created lazily only when a large module needs internal sub-concepts or module-internal implementation ADRs (for example, during `/grill-with-docs` on a Module Spec), so parallel module branches never collide on root files.
 
 Nothing needs to exist before you start, and the skill creates nothing in advance.
 

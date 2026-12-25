@@ -27,7 +27,7 @@ When statically typed modules import newly introduced public entrypoints directl
 
 - **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly.
 - **`module-spec` (one per module, parallel)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
-- **`composition` (closing slice)**: blocked by every participating `module-spec` (and any standalone `contract-impl` spawned later under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together at the composition root.
+- **`composition` (mandatory closing slice)**: blocked by every participating `module-spec` (plus any Level 2 `interface-change` or standalone `contract-impl` spawned under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together (or run cross-module E2E verification) and close the Feature Spec on merge.
 
 ## Common questions
 
@@ -37,12 +37,12 @@ If consumer `checkout` waited for provider `billing` to finish its full internal
 
 **Why leave the parent Feature Spec without `ready-for-agent` instead of stripping labels later?**
 
-Modifying or stripping labels on parent issues breaks tracker hygiene and pushes unlabelled parents into [triage](https://aihero.dev/skills-triage). Keeping `feature-spec` (without `ready-for-agent`) on the multi-module parent while placing `ready-for-agent` on leaf pull items lets [AFK](https://aihero.dev/ai-coding-dictionary/afk) runners and developers filter for unassigned leaf items cleanly.
+Modifying or stripping labels on parent issues breaks tracker hygiene and pushes unlabelled parents into [triage](https://aihero.dev/skills-triage). Keeping `feature-spec` (without `ready-for-agent`) on the multi-module parent while placing `ready-for-agent` on pullable items lets [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) runners and developers filter for unassigned work cleanly.
 
 ## It's working if
 
 - Every emitted Module Spec names a root glob that overlaps zero sibling Module Specs.
-- Issues land unassigned in the pull pool, with `blocked-by` edges pointing only from Module Specs to an optional `seam-skeleton`, and from the `composition` slice to the Module Specs.
+- Issues land unassigned in the pull pool, with `blocked-by` edges pointing from Module Specs to an optional `seam-skeleton`, and from the mandatory `composition` slice to every Module Spec (plus any Level 2 `interface-change` or `contract-impl` issues added later).
 - Re-running `/to-module-specs` on the same Feature Spec skips modules that already have a `module-spec` child issue.
 - A developer opening only their pulled Module Spec has the owned scope, shared scope policy, and provided/consumed contract signatures needed to start in a fresh [session](https://www.aihero.dev/ai-coding-dictionary/session).
 

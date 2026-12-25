@@ -26,7 +26,7 @@ The tracker config also decides whether external pull requests count as a reques
 
 ## The state machine
 
-Every triaged item ends with one category role and one state role. There are three categories: `bug` (something is broken), `enhancement` (new feature or improvement), and `interface-change` (a cross-module Interface Change Request filed by [module-isolation](https://aihero.dev/skills-module-isolation)). Structural planning and workflow artifacts (`feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `contract-impl`) are excluded from the unlabelled discovery bucket. There are five states:
+Every triaged item ends with one category role and one state role. There are three categories: `bug` (something is broken), `enhancement` (new feature or improvement), and `interface-change` (a cross-module Interface Change Request filed by [module-isolation](https://aihero.dev/skills-module-isolation)). Structural planning and workflow artifacts (`feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `contract-impl`, and `wayfinder:*`) are excluded from the unlabelled discovery bucket, while any open module whose PR closed unmerged is surfaced for Tier 1 child-ticket rollback. There are five states:
 
 | State | Means |
 | --- | --- |
@@ -76,7 +76,7 @@ No. They are already agent-ready. `to-tickets` applies the `ready-for-agent` lab
 Only if you have inbound work. `triage` is older than that flow and does a different job: it handles reports other people filed. If everything in your tracker came from your own planning, you will rarely use it. If you maintain anything public, or your team files bugs to you, it is where that work starts. The main use is open-source repos that take issues from external contributors.
 
 **The agent tried to apply `ready-for-agent` and `gh` said the label doesn't exist.**
-This is a known open bug ([#616](https://github.com/mattpocock/skills/issues/616)). `setup-matt-pocock-skills` writes the label vocabulary into `docs/agents/triage-labels.md`, but does not create the labels in your tracker. Create the five state labels and two category labels yourself, once, with `gh label create` or the tracker's UI, and the error stops. The issue links to a community fix branch that has not been merged.
+Earlier versions of `setup-matt-pocock-skills` wrote `docs/agents/triage-labels.md` without creating the labels on the tracker ([#616](https://github.com/mattpocock/skills/issues/616)). Setup now runs `gh label create` / `glab label create` for the six modular workflow labels and your configured triage state labels. If you are on a repo configured before that change (or missing any of the three category labels `bug`, `enhancement`, `interface-change`), re-run `/setup-matt-pocock-skills` or create the missing label once with `gh label create`.
 
 **Five states aren't enough. What about blocked, or deferred, or implemented?**
 This is the most-filed gap on the skill. It comes in three forms:

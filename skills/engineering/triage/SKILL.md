@@ -53,15 +53,16 @@ The maintainer invokes `/triage` and describes what they want in natural languag
 - "Let's look at #42" (issue, ICR, or PR)
 - "Move #42 to ready-for-agent"
 - "What's ready for agents to pick up?"
-- "Release stale claims older than 3 days" (check for open linked review PRs/MRs first and never release an item awaiting human PR review; confirm each genuinely inactive assignee with the maintainer before removing/reassigning per the tracker doc's **Claiming** section)
+- "Release stale claims older than 3 days" (check for open linked review PRs/MRs first and never release an item awaiting human PR review; confirm each genuinely inactive assignee with the maintainer before cascading release across the spec and its open child tickets per the tracker doc's **Claiming** section)
 
 ## Show what needs attention
 
-Query the issue tracker and present three buckets, oldest first:
+Query the issue tracker and present four buckets, oldest first:
 
 1. **Unlabeled**: never triaged. **Exclude** structural planning and orchestration issues carrying `feature-spec`, `module-spec`, `seam-skeleton`, `composition`, `contract-impl`, or `wayfinder:*` labels: those are authored workflow artifacts, not raw incoming triage items.
 2. **`needs-triage`**: evaluation in progress (including incoming `interface-change` requests).
 3. **`needs-info` with reporter activity since the last triage notes**: needs re-evaluation.
+4. **Abandoned module PR rollbacks**: any open `module-spec` (or sliced single-module spec) that has closed Tier 1 child tickets, zero open PRs/MRs, and zero merged PRs/MRs (meaning a previous module PR was closed unmerged). Confirm with the maintainer and reopen those unmerged Tier 1 child tickets (`gh issue reopen` / `glab issue reopen`).
 
 When PRs are in scope, include external PRs in these buckets and tag each line `[PR]` or `[issue]`. Discovery surfaces only *external* PRs (the tracker config defines who counts as external), so a collaborator's in-flight PR is not triage work. This filter is discovery-only; an explicitly named PR is always triaged regardless of author.
 
@@ -79,12 +80,13 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
 
 5. **Apply the outcome:**
    - **Approved `interface-change` (ICR)**:
-     1. Bump the authoritative contract version to `C-xx@v(N+1)` in the parent **Feature spec** (and note the amendment on any open affected **Module specs**).
-     2. Route target-module implementation based on the target **Module spec**'s live state so two developers never collide inside the target module and Tier 2 PR-merge closing always holds:
-        - **Target `Module spec` is open and unclaimed (`assignees` empty)**: do **not** spawn a duplicate issue for the same module. Update the open **Module spec** body in place to `C-xx@v(N+1)` and rewire the requester ticket to be `blocked-by` that **Module spec**.
-        - **Target `Module spec` is open with an active assignee (in-flight)**: create a sub-issue under the target **Module spec** carrying `contract-impl` and `ready-for-agent` (plus an [Agent Brief](AGENT-BRIEF.md)), assigned to that active lease-holder, and rewire the requester ticket to be `blocked-by` that `contract-impl` sub-issue (which lands on the target module's **Module integration branch** or a fast-track signature-stub PR and closes only on merge into the base branch under Tier 2).
-        - **Target module has no open `Module spec` (already closed/merged, or outside the current split)**: create a standalone unassigned issue carrying `contract-impl` and `ready-for-agent` (plus an [Agent Brief](AGENT-BRIEF.md)) in the agile pull pool (attached as a Level 2 sub-issue of the parent **Feature spec** via `--parent <feature-spec>` when one exists, and added as a `blocked-by` blocker on any still-open `composition` slice of that **Feature spec**), and rewire the requester ticket to be `blocked-by` it.
-     3. Comment the resolution link on the ICR and close the ICR decision issue.
+     1. Bump the authoritative contract version to `C-xx@v(N+1)` in the parent **Feature spec** (reopening the **Feature spec** only if the maintainer explicitly wants to extend a closed feature; otherwise, if the **Feature spec** is already closed, treat the change as post-ship work and publish a top-level `contract-impl` issue citing `Related to #<feature-spec>`). Note the amendment on any open affected **Module specs**.
+     2. Route target-module implementation based on the target **Module spec**'s live state and PR status so two developers never collide inside the target module and `contract-impl` never becomes an orphan during PR review:
+        - **Target `Module spec` is open and unclaimed (`assignees` empty)**: update the open **Module spec** body in place to `C-xx@v(N+1)`. If that **Module spec** has **no** child slice tickets yet, rewire the requester ticket to be `blocked-by` that **Module spec** (do **not** spawn a duplicate top-level issue for the same module). If that unclaimed **Module spec** was **already split into child slice tickets** (for example, released mid-module), also append an unassigned Level 3 `contract-impl` + `ready-for-agent` sub-issue under it (blocking its `[module-acceptance]` ticket) and rewire the requester ticket to be `blocked-by` that **Module spec**.
+        - **Target `Module spec` is open with an active assignee, and its PR/MR is not yet marked Ready (still in Draft or not yet opened)**: attach a Level 3 sub-issue under the target **Module spec** (following the tracker doc's sub-issue convention) carrying `contract-impl` and `ready-for-agent` (plus an [Agent Brief](AGENT-BRIEF.md)), assigned to that active lease-holder, and rewire the requester ticket to be `blocked-by` that `contract-impl` sub-issue (which lands on the target module's **Module integration branch** and closes only on merge into the base branch under Tier 2).
+        - **Target `Module spec` is open with an active assignee, and its PR/MR is already marked Ready for review**: ask the maintainer either (a) to convert that PR/MR back to Draft (`gh pr ready <pr> --undo` / `glab mr update <mr> --draft`) and attach a Level 3 `contract-impl` sub-issue assigned to the holder, or (b) to publish a Level 2 unassigned `contract-impl` + `ready-for-agent` sub-issue under the **Feature spec** that is `blocked-by` the target **Module spec** (and added as a `blocked-by` blocker on the open `composition` slice, mentioning `@assignee` if `composition` is already claimed) so it enters the pull pool immediately after the target module PR merges.
+        - **Target module has no open `Module spec` (already closed/merged, or outside the current split)**: publish an unassigned `contract-impl` + `ready-for-agent` issue (plus an [Agent Brief](AGENT-BRIEF.md)) in the agile pull pool (attached as a Level 2 sub-issue of the **Feature spec** per the tracker doc's sub-issue convention when the **Feature spec** is still open, and added as a `blocked-by` blocker on any open `composition` slice, mentioning `@assignee` if `composition` is already claimed; or as a top-level issue citing `Related to #<feature-spec>` if the **Feature spec** is already closed), and rewire the requester ticket to be `blocked-by` it.
+     3. Comment the resolution link on the ICR and close the ICR decision issue (closing the ICR automatically clears the ICR's own `blocked-by` edge on `composition`).
    - `ready-for-agent` (for `bug`, `enhancement`, or PR): post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).

@@ -8,7 +8,11 @@ Never apply `ready-for-agent` to an ICR issue. Apply `interface-change` and `nee
 
 **Title:** `[interface-change][<target-module>] <concise summary of requested contract change>`
 
+Attach as a Level 2 sub-issue of the open parent **Feature spec** per the tracker doc's sub-issue convention (`gh issue create --parent <feature-spec>` on GitHub; line 1 `Part of #<feature-spec>` when native sub-issues are not available; or omit parenting and write `Related to #<feature-spec>` if the **Feature spec** is already closed).
+
 ```markdown
+Part of #<feature-spec> (include on line 1 only on trackers without native sub-issues, such as GitLab)
+
 ## Contract & Routing
 
 - **Parent Feature Spec:** <title and #ref>
@@ -48,7 +52,7 @@ Explain concretely why `<requester-module>` cannot satisfy its specification pur
 
 ## Local Markdown Template (`.scratch/`)
 
-Write to `.scratch/<feature-slug>/modules/<target-module>/issues/icr-<NN>-<slug>.md` in the main checkout:
+Write to `.scratch/<feature-slug>/issues/icr-<NN>-<slug>.md` (Feature-level `issues/`, never under `modules/<target-module>/issues/`, so an unclaimed target Module Spec is not hidden by an unclosed child file) in the main checkout:
 
 ```markdown
 # ICR-<NN>: [interface-change][<target-module>] <concise summary>

@@ -35,15 +35,19 @@ A versioned public agreement (such as `C-01@v1`) at a seam between a provider mo
 _Avoid_: API spec, internal API
 
 **Interface change request**:
-An **Issue** (labelled `interface-change`) filed against a target module whenever an **Interface contract** must be added or amended, routing cross-module changes asynchronously instead of editing outside **Owned scope**.
+An **Issue** (labelled `interface-change`) targeting a provider or consumer module (attached at Level 2 under an open **Feature spec**) whenever an **Interface contract** must be added or amended, routing cross-module changes asynchronously instead of editing outside **Owned scope**.
 _Avoid_: cross-module patch, drive-by interface edit
+
+**Contract implementation issue**:
+A Tier 2 **Issue** (labelled `contract-impl` and `ready-for-agent`) spawned when `triage` approves an **Interface change request** against an in-flight, already-sliced, or already-closed target module, closing only when its PR/MR merges into the base branch.
+_Avoid_: untagged ICR follow-up, drive-by contract commit
 
 **Seam skeleton**:
 An unassigned prerequisite **Issue** (labelled `seam-skeleton`) that lands public entrypoint type and signature stubs on the base branch before parallel **Module specs** unblock in statically typed codebases.
 _Avoid_: mock branch, bootstrap PR
 
 **Composition slice**:
-An unassigned closing **Issue** (labelled `composition`), blocked by all participating **Module specs**, that wires concrete module implementations together at the composition root and verifies real end-to-end behaviour. Reserve "integration" for a **Module integration branch**.
+The mandatory unassigned closing **Issue** (labelled `composition`) of a multi-module **Feature spec**, blocked by all participating **Module specs** (and any Level 2 **Interface change requests** or **Contract implementation issues**), that wires concrete module implementations together at the composition root, verifies real end-to-end behaviour, and closes the **Feature spec** when its PR/MR merges. Reserve "integration" for a **Module integration branch**.
 _Avoid_: integration ticket, glue ticket
 
 **Module integration branch**:
@@ -59,9 +63,9 @@ _Avoid_: lock, hard reservation
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries at most one **Triage role** at a time and may hold an active **Claim**
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-- A **Feature spec** owns versioned **Interface contracts**, optional **Seam skeleton** and **Composition slice** **Issues**, and one **Module spec** per participating module
-- Each **Module spec** defines one disjoint **Owned scope** and may be split into module-scoped child **Issues** ending in a module-acceptance **Issue**
-- An **Interface change request** proposes a new version of an **Interface contract** and, once approved in triage, spawns a contract-implementation **Issue** scoped to the target module
+- A **Feature spec** owns versioned **Interface contracts**, an optional **Seam skeleton** **Issue**, one **Module spec** per participating module, any Level 2 **Interface change request** and standalone **Contract implementation issue** **Issues**, and one mandatory closing **Composition slice** **Issue**
+- Each **Module spec** defines one disjoint **Owned scope** and may be split into module-scoped child **Issues** (plus any in-flight Level 3 **Contract implementation issue** **Issues**) ending in a module-acceptance **Issue**
+- An **Interface change request** proposes a new version of an **Interface contract** and, once approved in triage, either updates an unclaimed unsplit **Module spec** in place or spawns a **Contract implementation issue** scoped to the target module
 
 ## Flagged ambiguities
 

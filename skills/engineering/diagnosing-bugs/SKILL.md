@@ -116,7 +116,10 @@ Tool preference:
 Call the Skill tool with "module-isolation" before modifying production files or tests. Diagnosis and temporary tagged probes in Phases 1-4 may trace across modules, but the committed fix and regression test must respect **Owned scope**:
 
 - If the root cause sits inside the current target module's **Owned scope** without changing any **Interface contract**, fix and regression-test it inside **Owned scope** below (committing on the active **Module integration branch** if fixing an in-flight module, or on a `fix/issue-<id>-<slug>` branch and PR targeting the base branch when fixing a standalone bug on a GitHub/GitLab repo; never commit directly to `main`).
-- If the root cause sits inside another module's **Owned scope**, or fixing it requires changing a `Provided` or `Consumed` **Interface contract**, remove all temporary probes outside your scope and file a bug issue or `interface-change` issue against that target module (attaching your minimised Phase 2 repro, and mentioning or assigning the target module's active lease-holder if its **Module spec** is currently open and claimed so two developers do not collide on that module) instead of editing across module seams.
+- If the root cause sits inside another module's **Owned scope**, or fixing it requires changing a `Provided` or `Consumed` **Interface contract**, remove all temporary probes outside your scope and file an `interface-change` issue (for contract changes) or a peer-module bug issue (for contract-violating defects) instead of editing across module seams:
+  - Attach your minimised Phase 2 repro.
+  - If the target module has an open claimed **Module spec** whose PR/MR is still in Draft (or not yet opened), attach the bug issue as a Level 3 sub-issue under that **Module spec** assigned to its active lease-holder (landed on their **Module integration branch** and closed via a separate `Closes #<bug>` line on merge under Tier 2).
+  - Otherwise publish the bug issue unassigned in the pull pool (attached at Level 2 under the open **Feature spec** if discovered during an active feature build, or as a top-level issue otherwise, delivered on `fix/issue-<id>-<slug>` under Tier 2).
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
