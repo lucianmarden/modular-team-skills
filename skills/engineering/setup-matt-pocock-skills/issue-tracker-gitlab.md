@@ -6,6 +6,7 @@ Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://g
 
 - **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
 - **Read an issue**: `glab issue view <number> --comments`. Use `-F json` (or `glab api projects/:id/issues/<number>`) for machine-readable output.
+- **Capped 4-level parent hierarchy**: express parent links via `Part of #<parent>` at the top of the child description (plus `--linked-issues <parent> --link-type relates_to`), capped at four fixed semantic levels (`[optional L0] wayfinder:map` -> `L1 feature-spec` -> `L2 seam-skeleton / module-spec / composition / interface-change / standalone contract-impl` -> `L3 intra-module slice tickets / [module-acceptance] / in-flight contract-impl`). Walk `Part of #<parent>` upward to resolve the enclosing `module-spec` and `feature-spec`; never nest recursive sub-modules below a `module-spec`.
 - **List issues**: `glab issue list -O json` with appropriate `--label` filters.
 - **Comment on an issue**: `glab issue note <number> --message "..."`. GitLab calls comments "notes".
 - **Apply / remove labels**: `glab issue update <number> --label "..."` / `--unlabel "..."`. Multiple labels can be comma-separated or by repeating the flag.

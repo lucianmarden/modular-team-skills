@@ -13,7 +13,7 @@ When designing or evaluating an interface seam, call the Skill tool with "codeba
 
 ## 1. Lock the owned scope before editing
 
-Before writing production code or tests, identify from the **Module spec**, ticket, or agent brief:
+Before writing production code or tests, identify from the **Module spec**, ticket, or agent brief (walking the tracker's native `parent` chain `L3 -> L2 Module spec -> L1 Feature spec` when starting from a child issue):
 
 - **Target module**: the single module this unit of work owns.
 - **Owned scope**: the module root glob where edits are permitted (for example, `packages/billing/**` or `src/orders/**`).
@@ -54,7 +54,7 @@ File an **Interface change request** whenever either side of a seam needs a cont
 Follow this exact sequence:
 
 1. **Leave peer modules untouched.** Discard any exploratory edits outside **Owned scope** (or breaking edits to a `Provided` contract).
-2. **Publish the ICR issue** to the configured **Issue tracker** using [INTERFACE-CHANGE-ISSUE.md](./INTERFACE-CHANGE-ISSUE.md). Apply the `interface-change` and `needs-triage` labels (or local fields). Never apply `ready-for-agent` to an ICR: `/triage` evaluates the blast radius first. If the target module's **Module spec** is currently open with an active assignee, mention that assignee on the ICR for visibility.
+2. **Publish the ICR issue** to the configured **Issue tracker** using [INTERFACE-CHANGE-ISSUE.md](./INTERFACE-CHANGE-ISSUE.md). When a parent **Feature spec** exists, attach the ICR as a Level 2 sub-issue of that **Feature spec** (`--parent <feature-spec>`, never `--parent <target-module-spec>`, so an unclaimed target **Module spec** keeps `sub_issues_summary.total == 0` in leaf discovery). Apply the `interface-change` and `needs-triage` labels (or local fields). Never apply `ready-for-agent` to an ICR: `/triage` evaluates the blast radius first. If the target module's **Module spec** is currently open with an active assignee, mention that assignee on the ICR for visibility.
 3. **Park or adapt cleanly.** Record the ICR reference on your current ticket and report the blocked status to the user (or to the `/implement-spec` orchestrator, which marks the ticket `parked` while keeping your **Claim**).
 
 ## 5. Resume safely after an ICR decision

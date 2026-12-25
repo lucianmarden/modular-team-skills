@@ -21,13 +21,13 @@ You invoke this by typing `/to-module-specs`, and the [agent](https://www.aihero
 
 ## The agile pull graph: seam skeleton, module specs, composition slice
 
-Before publishing anything, `to-module-specs` checks four invariants: disjoint owned-scope root globs, an acyclic module dependency graph, matching versioned contract references (`C-xx@v1`) back to the parent Feature Spec, and explicit composition-root coverage. It also checks existing child issues first so re-running it never duplicates already-published modules.
+Before publishing anything, `to-module-specs` checks four invariants: disjoint owned-scope root globs kept flat at Level 2 under the Feature Spec (never nested into recursive sub-module specs), an acyclic module dependency graph, matching versioned contract references (`C-xx@v1`) back to the parent Feature Spec, and explicit composition-root coverage. It also checks existing child issues first so re-running it never duplicates already-published modules.
 
 When statically typed modules import newly introduced public entrypoints directly, `to-module-specs` proposes three tiers in the unassigned pull pool:
 
 - **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly.
 - **`module-spec` (one per module, parallel)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
-- **`composition` (closing slice)**: blocked by every participating `module-spec`; once each module passes [test-module](https://aihero.dev/skills-test-module) and closes, any available developer pulls the composition slice to wire concrete modules together at the composition root.
+- **`composition` (closing slice)**: blocked by every participating `module-spec` (and any standalone `contract-impl` spawned later under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together at the composition root.
 
 ## Common questions
 

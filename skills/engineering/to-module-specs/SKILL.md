@@ -24,7 +24,7 @@ If the **Feature spec** touches only a single module, stop and tell the user no 
 
 Before presenting the breakdown, verify against the codebase and the **Feature spec**:
 
-1. **Disjoint Owned scopes**: every participating module declares a module root glob (such as `packages/billing/**`), and no two modules' **Owned scopes** overlap.
+1. **Disjoint Owned scopes (flat Level 2 modules, no recursive sub-module nesting)**: every participating module declares a module root glob (such as `packages/billing/**`), and no two modules' **Owned scopes** overlap. Keep every **Module spec** at Level 2 directly under the **Feature spec**: never split a **Module spec** into nested sub-module specs (if a module is too large for one **Module integration branch** and PR, split it into sibling Level 2 deep modules with an explicit `C-xx@v1` contract instead).
 2. **Acyclic dependency graph**: module dependencies form a strict DAG with zero cycles.
 3. **Authoritative contract versions**: every cross-module dependency maps to a numbered, versioned **Interface contract** (`C-01@v1`, `C-02@v1`, ...) in the parent **Feature spec**, with matching `Provided` and `Consumed` references.
 4. **Shared scope & Composition root coverage**: repo-wide files (lockfiles, migrations) have an explicit **Shared scope policy**, and concrete cross-module wiring at the composition root (DI container, router, app entrypoint, real cross-module end-to-end tests) is accounted for either by aclosing **Composition slice** or by a designated host module blocked by its dependencies.
