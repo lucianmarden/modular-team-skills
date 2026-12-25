@@ -1,6 +1,6 @@
 ## What it does
 
-`implement` claims and builds work that has already been decided. You point it at a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), a Module Spec or single-module [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the plan you just agreed in the conversation, and it checks out the shared **Module integration branch** (`feat/mod-<id>-<module>`), drives [tdd](https://aihero.dev/skills-tdd) inside the module's owned scope, typechecks as it goes, runs [code-review](https://aihero.dev/skills-code-review), and delivers through a Draft-to-Ready pull request with two-tier issue closing.
+`implement` claims and builds work that has already been decided. You point it at a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), a Module Spec or single-module [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the plan you just agreed in the conversation, and it checks out the shared **Module integration branch** (`feat/mod-<id>-<module>`), drives [tdd](https://aihero.dev/skills-tdd) inside the module's owned scope, reviews the whole branch once with [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) before the pull request goes ready, and delivers through a Draft-to-Ready pull request with two-tier issue closing.
 
 It never reopens the plan. There is no interview, no clarifying round, no proposal of a different approach. Whatever was settled upstream is the input, and the skill's whole job is to turn that into reviewed, isolated module code. That is what separates it from typing "build this" at a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent), which often redesigns the work while it builds it.
 
@@ -18,7 +18,7 @@ Where the work currently lives decides whether this is the right skill:
 | Only in the conversation you just had, and it's still small | `/implement` right there, in the same window |
 | Not written down anywhere yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or [grill-me](https://aihero.dev/skills-grill-me) if there's no codebase |
 | One concrete behaviour you want test-first, with no spec | [tdd](https://aihero.dev/skills-tdd) directly |
-| Already built, and you want it checked | [code-review](https://aihero.dev/skills-code-review) directly |
+| Already built, and you want it checked | [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) directly |
 
 The same-session case is worth naming because the skill's own first line doesn't cover it. `SKILL.md` says "the spec, Module spec, or ticket", which pushes the [model](https://www.aihero.dev/ai-coding-dictionary/model) to look for an issue or file that doesn't exist. If the plan lives only in the thread, say so when you invoke it.
 
@@ -26,17 +26,18 @@ The same-session case is worth naming because the skill's own first line doesn't
 
 On a GitHub tracker, `implement` checks out (or creates from the base branch) the shared **Module integration branch** (`feat/mod-<id>-<module>`) for a Module Spec and its child tickets, never committing directly to `main`. On a local `.scratch/` tracker it uses the same branch names, and asks before merging into your base branch. A same-session change with no tracker commits on your active branch.
 
-If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets) or [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `code-review` reads the same configuration to find the originating spec at close-out.
+If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets) or [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `change-review` reads the same configuration to find the originating spec at close-out.
 
 ## What one run does
 
-A run has five steps, in order:
+A run has six steps, in order:
 
 1. Check for open blockers and claim the lease on the tracker (hard-stopping if the work is blocked, or if a teammate already holds the issue or its module), read the ticket and its enclosing Module Spec, lock the **owned scope**, and check out the Module integration branch (or dedicated gate branch).
 2. Drive [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams (reading global and active module-tier domain docs), routing any cross-module contract change into an `interface-change` issue instead of editing peer modules.
 3. Run single test files as it goes, then the typecheck and the full test suite once after the last slice. `tdd` owns this rule.
 4. When closing out an unsplit Module Spec or a final `[module-acceptance]` ticket, run [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) in a fresh context window to verify functional stories, invariants, and error modes at the public entrypoint.
-5. Verify owned scope and claim lease, commit and run [code-review](https://aihero.dev/skills-code-review), then push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
+5. Verify owned scope and claim lease, and commit. If this run finishes a pull request, run [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) over the whole branch. An ordinary slice ticket skips the review, because its module is reviewed once when it closes.
+6. Push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
@@ -62,11 +63,11 @@ Yes, on a GitHub tracker. Every slice ticket of one Module Spec commits onto the
 
 **Can I keep the review out of the run?**
 
-Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](https://aihero.dev/skills-code-review) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
+Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its three axes in separate sub-agents. Slice tickets of an open spec already skip it: the review runs once, when the module closes.
 
 **One ticket burned 150k tokens. Am I using it wrong?**
 
-Probably not. The ticket is more likely too big. A run does codebase exploration, a red-green loop per seam, a full suite, and a review, so a non-trivial ticket exceeding 100k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is normal rather than a sign something broke. The fix is upstream. Right-size the tickets in [to-tickets](https://aihero.dev/skills-to-tickets) so each fits one fresh window. If a single ticket keeps going over, split it rather than raising the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level.
+Probably not. The ticket is more likely too big. A run does codebase exploration, a red-green loop per seam and a full suite, so a non-trivial ticket exceeding 100k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is normal rather than a sign something broke. The fix is upstream. Right-size the tickets in [to-tickets](https://aihero.dev/skills-to-tickets) so each fits one fresh window. If a single ticket keeps going over, split it rather than raising the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level.
 
 **`/implement #2` in a fresh session worked on something completely unrelated.**
 
@@ -77,7 +78,7 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 - The session opens by reading the ticket or spec and restating what it will build, rather than asking you what to build.
 - You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
 - Single test files run during the red-green loop, and the typecheck and full suite run once after it, not after every edit.
-- The run reaches a reviewed commit on the Module integration branch (closing intra-module slice tickets on push and marking the module PR ready on module completion) without you prompting it to carry on.
+- The run reaches a pushed commit on the Module integration branch (closing intra-module slice tickets on push and marking the module PR ready on module completion) without you prompting it to carry on.
 - The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.
 
 ## Where it fits
@@ -85,10 +86,10 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 `implement` is the build step of the main chain:
 
 ```txt
-grill-with-docs → to-spec → to-tickets → implement → code-review → retro
+grill-with-docs → to-spec → to-tickets → implement → change-review → retro
 ```
 
-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs before committing. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
+Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md), which it runs once per pull request, before marking it ready. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
 
 That trust is why [wayfinder](https://aihero.dev/skills-wayfinder) merges onto the chain at [to-spec](https://aihero.dev/skills-to-spec) rather than looping its map straight into `implement`. Go straight to `implement` from a map only when the effort turned out small.
 

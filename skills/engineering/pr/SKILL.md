@@ -188,4 +188,4 @@ On a GitHub tracker, merging the PR is what closes cross-module issues. The trac
   - `composition` PR: the `composition` and the `feature-spec`. No other PR closes a `feature-spec`.
   - Any other PR: its own issue.
   - Slice tickets are already closed and need no line.
-- **Draft until done.** Keep a module PR in Draft while children are in flight. Once `test-module` (for a module) and `code-review` pass, update the body (`gh pr edit <pr> --body-file <file>`), run the **Ready gate**, and only then `gh pr ready <pr>`.
+- **Draft until done.** Keep a module PR in Draft while children are in flight. Once `test-module` (for a module) and `change-review` pass, update the body (`gh pr edit <pr> --body-file <file>`), run the **Ready gate**, and only then `gh pr ready <pr>`.

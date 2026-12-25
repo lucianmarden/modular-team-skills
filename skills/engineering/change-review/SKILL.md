@@ -1,14 +1,15 @@
 ---
-name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a deterministic module-isolation pre-check followed by two parallel review axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/Module Spec and interface contracts asked for?). Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+name: change-review
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a deterministic module-isolation pre-check followed by three parallel review axes: Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating issue/Module Spec and interface contracts asked for?) and Correctness (does the code break on some input or state?). Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies, preceded by a deterministic module-isolation pre-check when an **Owned scope** is declared:
+Three-axis review of the changes since a fixed point the user supplies, preceded by a deterministic module-isolation pre-check when an **Owned scope** is declared:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / **Module spec** and its versioned **Interface contracts** (`C-xx@vN`)?
+- **Correctness**: does the code break on some input, state or timing, whatever the spec says?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -21,7 +22,7 @@ Whatever the user said is the review target:
 - **A GitHub PR (or issue backed by an open PR)** (`#42`, `PR 42`, or a GitHub PR URL): GitHub shares one number space across issues and PRs, so try `gh pr view <n> --json number,title,body,baseRefName,headRefName,headRefOid,commits` first; if `#<n>` is an issue rather than a PR, run the tracker doc's **Open PR lookup** and review the `OPEN` PR it returns. Inspect the diff with `gh pr diff <n>` (or `git fetch origin <baseRefName> && git fetch origin pull/<n>/head && git diff --merge-base origin/<baseRefName> FETCH_HEAD`, in that order and with a space between the refs, never `..`) and changed paths with `gh pr diff <n> --name-only`.
 - **A local git fixed point** (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.; if the user specified nothing, ask for one): the diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-files --others --exclude-standard`). Changed paths are `git diff --name-only --merge-base <fixed-point>` plus `git ls-files --others --exclude-standard`. List commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the ref or PR resolves and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the ref or PR resolves and the diff is non-empty. A bad ref or empty diff should fail here, not inside three parallel sub-agents.
 
 ### 2. Identify the spec source and run the deterministic module-isolation pre-check
 
@@ -34,7 +35,7 @@ Look for the originating spec, in this order:
 
 **Deterministic module-isolation pre-check (when an Owned scope is declared):**
 
-For a `seam-skeleton` or `composition`, the **Owned scope** is the `Allowed paths` section of its body. Check every changed and untracked path from step 1 against the declared **Owned scope** and **Shared scope policy** (module-tier domain docs are valid inside **Owned scope**; edits to global-tier docs, meaning root `/GLOSSARY.md`, root `/docs/adr/`, or any `GLOSSARY-MAP.md`-mapped context's `GLOSSARY.md` and `docs/adr/`, violate it unless the module is the whole repo), and check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the two parallel sub-agents from running.
+For a `seam-skeleton` or `composition`, the **Owned scope** is the `Allowed paths` section of its body. Check every changed and untracked path from step 1 against the declared **Owned scope** and **Shared scope policy** (module-tier domain docs are valid inside **Owned scope**; edits to global-tier docs, meaning root `/GLOSSARY.md`, root `/docs/adr/`, or any `GLOSSARY-MAP.md`-mapped context's `GLOSSARY.md` and `docs/adr/`, violate it unless the module is the whole repo), and check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the parallel sub-agents from running.
 
 ### 3. Identify the standards sources
 
@@ -60,9 +61,9 @@ Each smell reads *what it is* -> *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. -> cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. -> drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn the three sub-agents in parallel
 
-Issue both sub-agent calls together, each started with a fresh context window. Some harnesses always run sub-agents in the background, so do not start step 5 until both reports have come back.
+Issue all three sub-agent calls together, each started with a fresh context window. Some harnesses always run sub-agents in the background, so do not start step 5 until every report has come back.
 
 **Standards sub-agent prompt** should include:
 
@@ -76,25 +77,31 @@ Issue both sub-agent calls together, each started with a fresh context window. S
 - The fetched contents (or paths) of the ticket, enclosing **Module spec**, and any authoritative `C-xx@vN` **Interface contracts** from the parent **Feature spec**.
 - The brief: "Report: (a) requirements or acceptance criteria the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep, including implementing unscheduled sibling tickets); (c) requirements that look implemented but where the implementation looks wrong; and (d) any mismatch between the module's public entrypoint implementation/boundary doubles and the declared `Provided` or `Consumed` Interface Contracts (`C-xx@vN`: signatures, invariants, or declared error modes), or any cross-module import bypassing a peer module's public entrypoint. Quote the spec or contract line for each finding, and give the file and line in the code that shows it."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
+**Correctness sub-agent prompt** should include:
+
+- Both diff commands and the commit list.
+- The brief: "Find defects this diff introduces or makes reachable: wrong results, crashes, races, mishandled empty or boundary input, unhandled failures, resource leaks, security holes, and callers broken by changed behaviour. Read the surrounding code and the callers, not just the hunks. For each finding give the file and line, the concrete input or state that triggers it, and what goes wrong. Leave out anything whose trigger you cannot name, bugs the diff neither caused nor exposed, and style, standards or missing requirements, which other reviewers cover."
+
+If the spec is missing, skip the Spec sub-agent and note this in the final report. The other two still run.
 
 ### 5. Aggregate
 
-If step 2 found deterministic owned-scope or private-import breaches, present them first under `## Module Isolation Pre-check`. Then present the two sub-agent reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+If step 2 found deterministic owned-scope or private-import breaches, present them first under `## Module Isolation Pre-check`. Then present the sub-agent reports under `## Standards`, `## Spec` and `## Correctness` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why three axes_).
 
 End with a one-line summary: total findings per axis (plus pre-check breaches, if any), and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
 ### 6. Fix once (only when the calling skill or the user asked for fixes)
 
-A finding is a lead, not a fact: open the cited code and confirm it before changing anything. Fix the confirmed hard violations and **Spec** findings. Fix a judgement call only when the change is small and clearly better. List what you left alone and why.
+A finding is a lead, not a fact: open the cited code and confirm it before changing anything. Fix the confirmed hard violations, **Spec** findings and **Correctness** findings; for a Correctness finding, write the failing test first when a seam reaches it. Fix a judgement call only when the change is small and clearly better. List what you left alone and why.
 
 One round is enough. Check the fixes with the tests that cover them, and don't run this review again on its own fixes: a reviewer asked to find problems always finds some.
 
-## Why two axes
+## Why three axes
 
-A change can pass one axis and fail the other:
+A change can pass two axes and fail the third:
 
-- Code that follows every standard but implements the wrong thing or breaks an interface contract -> **Standards pass, Spec fail.**
-- Code that does exactly what the issue and contract asked but breaks the project's conventions -> **Spec pass, Standards fail.**
+- Code that follows every standard but implements the wrong thing or breaks an interface contract -> **Spec fail.**
+- Code that does exactly what the issue and contract asked but breaks the project's conventions -> **Standards fail.**
+- Code that is clean and matches the spec, but loses an update when two requests overlap -> **Correctness fail.** The spec never mentioned it, so the Spec axis has no line to check it against.
 
-Reporting them separately stops one axis from masking the other.
+Reporting them separately stops one axis from masking another.

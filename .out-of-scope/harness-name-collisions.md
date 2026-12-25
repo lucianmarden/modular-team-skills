@@ -1,6 +1,6 @@
 # Renaming skills to dodge harness built-in commands
 
-Skill names are not changed because a harness ships a built-in command or skill with the same name (`/prototype`, `/research`, `/code-review`, and so on). Requests to rename a skill, or add an alias, to avoid a collision are out of scope.
+Skill names are not changed because a harness ships a built-in command or skill with the same name (`/prototype`, `/research`, and so on). Requests to rename a skill, or add an alias, to avoid a collision are out of scope.
 
 ## Why this is out of scope
 
@@ -14,12 +14,16 @@ Otherwise, the way through is namespaced invocation. The Claude Code plugin expo
 
 ```
 /modular-team-skills:research
-/modular-team-skills:code-review
+/modular-team-skills:prototype
 ```
 
 If you installed with skills.sh, the files are yours: rename the folder and the `name:` field in your copy.
 
 If a harness gives you no way to reach a namespaced or renamed skill at all, report that to the harness.
+
+## The one exception
+
+`code-review` was renamed to `change-review`. Claude Code's built-in of the same name does a different job, and `implement` and `implement-spec` call the skill by name as the gate before a PR goes ready. Reaching the built-in there would skip the spec and contract check with no error. A name clash that only affects what a person types does not meet that bar.
 
 ## Prior requests
 

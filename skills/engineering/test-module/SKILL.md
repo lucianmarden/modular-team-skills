@@ -61,7 +61,7 @@ Call the Skill tool twice, for "module-isolation" and "tdd". From `tdd`, apply *
 Never delete, skip, or weaken a spec-derived test assertion to make broken code pass.
 
 - **All verification tests and typechecks pass**:
-  - Inside `/implement` or `/implement-spec`: commit the new/updated acceptance tests in their own commit (`test(<module>): module acceptance`) **before** running `code-review` so the review diff includes them. The calling skill then takes the module through the tracker doc's **Ready gate**.
+  - Inside `/implement` or `/implement-spec`: commit the new/updated acceptance tests in their own commit (`test(<module>): module acceptance`) **before** running `change-review` so the review diff includes them. The calling skill then takes the module through the tracker doc's **Ready gate**.
   - When invoked standalone by the user: report the four-dimensional coverage summary and leave the passing tests ready to commit (or commit if asked).
 - **One or more verification tests fail**: classify each failure into one of three buckets:
   1. **Module implementation defect**: behavior inside **Owned scope** violates the spec or contract.

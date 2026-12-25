@@ -25,9 +25,13 @@ The issue tracker should have been provided to you. If not, tell the user to run
    - First list the spec's open sub-issues. If any slice, `contract-impl` or `bug` has not **landed**, stop and tell the user to `/implement` it before this one.
    - Call the Skill tool with "test-module" (`module` mode) from this top-level session. Fix any module-internal defects inside **Owned scope** until all black-box verification tests pass, and commit the acceptance tests (`test(<module>): module acceptance`) alongside your implementation commit(s).
 
-4. **Verify scope & lease, commit, and review.** Re-check your **Owned scope** as `module-isolation` describes and run the **Lease re-check**, then commit your work to the active branch. Call the Skill tool with "code-review" to review all commits made in this session. Commit any fixes inside **Owned scope** on top and re-check your lease before pushing.
+4. **Verify scope & lease, and commit.** Re-check your **Owned scope** as `module-isolation` describes and run the **Lease re-check**, then commit your work to the active branch.
 
-5. **Deliver and close out.** Push the branch (`git push -u origin <branch>`) on GitHub, then follow the matching case:
+5. **Review once per PR.** The review runs when the PR is about to become Ready, over everything the PR delivers.
+   - **A slice ticket, `contract-impl` or `bug` under an open spec**: skip the review. It lands on the shared **Module integration branch**, which is reviewed as a whole when the module closes.
+   - **Anything else** (a `[module-acceptance]` ticket, an unsplit spec, or an issue with its own PR): call the Skill tool with "change-review", giving the tracker doc's **base ref**, freshly fetched, as the fixed point so it covers the whole branch and not just this session's commits. For a change with no tracker issue, use the commit you started from. Commit any fixes inside **Owned scope** on top.
+
+6. **Deliver and close out.** Run the **Lease re-check** again, push the branch (`git push -u origin <branch>`) on GitHub, then follow the matching case:
    - **Slice ticket**: make sure the **Draft PR** for the spec exists, then close the ticket (Tier 1). Leave the PR in Draft and the spec open.
    - **`contract-impl` or `bug` under an open spec**: comment the landing commit and add its own `Closes #<n>` line to the module PR body. Leave the issue open (Tier 2) and the PR in Draft; the `[module-acceptance]` ticket (or, for an unsplit spec, `/implement` on the spec itself) finishes the module.
    - **`[module-acceptance]` ticket**: call the Skill tool with "pr" to write the complete PR body, run the **Ready gate**, mark the PR ready, then close this ticket. Do not close the spec.
