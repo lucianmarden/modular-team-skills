@@ -16,7 +16,7 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 | Decided, and the work fits one [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) | [implement](https://aihero.dev/skills-implement): skip the spec |
 | Decided, single-module build spanning several sessions | `/to-spec`, then [to-tickets](https://aihero.dev/skills-to-tickets) |
 | Decided, multi-module team build | `/to-spec` (`feature-spec`), then [to-module-specs](https://aihero.dev/skills-to-module-specs) |
-| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | `/to-spec #<map_issue>` (attaches the spec as a sub-issue of `#<map_issue>`) |
+| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | `/to-spec #<map_issue>` (publishes a root delivery spec citing `Derived from #<map_issue>` and offers to close the map) |
 
 ## Prerequisites
 
@@ -46,7 +46,7 @@ The label means "no further triage needed": the document is complete enough for 
 Often you should. The spec is worth its step only on multi-session work. Its value is that the tickets are disposable and the spec is not. Each ticket is sized for one fresh context window and then gets deleted or closed, while the spec stays as the one place that records the reasoning behind them. On a single-session change, that gives you nothing, and you pay for an extra synthesis step where the [model](https://www.aihero.dev/ai-coding-dictionary/model) can drift. Go from grilling to `/implement`.
 
 **I just finished a wayfinder map. What do I feed it?**
-Give it the main map issue, `/to-spec #<map_issue>`, not the individual decision tickets. [wayfinder](https://aihero.dev/skills-wayfinder) produces decisions spread across a map, not deliverables. `to-spec` collapses them into one document you can build from and attaches the published spec as a sub-issue of `#<map_issue>` so the tracker keeps one connected hierarchy from map to spec to modules to tickets. If you loop the map straight into `/implement`, you lose that step.
+Give it the main map issue, `/to-spec #<map_issue>`, not the individual decision tickets. [wayfinder](https://aihero.dev/skills-wayfinder) produces decisions spread across a map, not deliverables. `to-spec` collapses them into a fresh top-level delivery spec (recording `Derived from #<map_issue>`, commenting a back-link on the map, and offering to close the map so the completed 2-level decision tree stays cleanly separated from the 3-level delivery tree). If you loop the map straight into `/implement`, you lose that synthesis step.
 
 **Is the spec for me to review, or is it just for the agent?**
 Mostly for the agent, and it reads that way: complete, dense, and full of references. Read the seams and the out-of-scope section. In those two places, a wrong decision is cheapest to catch now and most expensive to find later. People do complain about reading the whole thing, and there is no summary mode. But if the spec surprises you, the grilling was too shallow; the spec is not too long.

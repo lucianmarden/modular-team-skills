@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that the module partition, interface contracts, and test seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker (if synthesized from a `wayfinder:map` issue `#<map>`, attach the published spec as a sub-issue of `#<map>` via `--parent <map>` or `Part of #<map>` so the effort forms one capped `L0 map -> L1 spec` hierarchy):
+3. Write the spec using the template below, then publish it to the project issue tracker as a **top-level root delivery issue** (if synthesized from a `wayfinder:map` issue `#<map>`, do **not** attach `--parent <map>` so the map's sub-issue list stays pure to `wayfinder:*` decision tickets; instead, record `Derived from #<map>` at the top of the spec body, post a comment linking the new spec on `#<map>`, and ask the user whether to close `#<map>` now or keep `#<map>` open to derive additional phased specs):
    - **Single-module spec** (only one module in `Module Partition & Ownership`): apply the `ready-for-agent` triage label (unassigned for agile pull), and tell the user they can proceed to `/to-tickets` or `/implement`.
    - **Multi-module Feature Spec** (more than one module in `Module Partition & Ownership`): apply the `feature-spec` structural label and do **not** apply `ready-for-agent` (so agents never grab the multi-module parent directly). Tell the user to run `/to-module-specs` next to publish independent, unassigned **Module specs** into the agile pull pool.
 
