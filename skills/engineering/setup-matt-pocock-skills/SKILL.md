@@ -21,7 +21,7 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
+- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is one a symlink to the other? Is there already an `## Agent skills` section in either, and does `CLAUDE.md` already import `@AGENTS.md`?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists and is a glossary of domain terms (not, say, the agent context file `CLAUDE.md` links to), offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
@@ -65,22 +65,22 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 
 Show the user a draft of:
 
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
+- The `## Agent skills` block for `AGENTS.md`, plus the `@AGENTS.md` line for `CLAUDE.md` when step 4 calls for one
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
 
 Let them edit before writing.
 
 ### 4. Write
 
-**Pick the file to edit:**
+**Put the block in `AGENTS.md`**, creating the file if it doesn't exist. Claude Code, Codex and Antigravity can all reach it there, while Codex and Antigravity don't read `CLAUDE.md`, so a block kept only in `CLAUDE.md` is invisible to a teammate on another agent.
 
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create; don't pick for them.
+Then make sure Claude Code reaches it too:
 
-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+- **No `CLAUDE.md`**: nothing more to do. Claude Code reads `AGENTS.md` directly.
+- **`CLAUDE.md` exists**: add the line `@AGENTS.md` to it, unless it already imports that file. Leave the rest of its content where it is.
+- **One is a symlink to the other**: they are the same file, so write the block once and add no import line.
 
-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+If an `## Agent skills` block already exists in `AGENTS.md`, update it in place rather than appending a duplicate. If an earlier run left the block in `CLAUDE.md`, move it to `AGENTS.md`, keeping any edits the user made to it. Don't touch the surrounding sections of either file.
 
 The block:
 

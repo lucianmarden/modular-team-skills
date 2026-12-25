@@ -15,6 +15,7 @@ Every managed route installs from this repo's own marketplace, `.claude-plugin/m
 | Copilot CLI   | `@lucianmarden` marketplace      | Yes, after a one-time `autoUpdate: true`                         |
 | VS Code       | Chat: Install Plugin From Source | Yes, daily, by default                                           |
 | Gemini CLI    | `gemini skills install` (copies) | No. A Gemini extension would need a flat `skills/<name>/` layout |
+| Antigravity   | `agy plugin install` (copies)    | No. Re-run the install command                                   |
 | Everyone else | skills.sh                        | No. Run `npx skills update`, and re-run `add` for new skills     |
 
 ## Claude Code
@@ -79,12 +80,26 @@ Re-run both commands to update.
 
 </canonical-block>
 
+## Antigravity
+
+`agy plugin install` converts the Claude Code plugin and keeps to the `skills` list in `plugin.json`, so it gives the promoted set (30 skills).
+
+<canonical-block name="antigravity">
+
+```bash
+agy plugin install https://github.com/lucianmarden/modular-team-skills
+```
+
+Re-run the command to update.
+
+</canonical-block>
+
 ## Every other agent, or editable files (skills.sh)
 
 <canonical-block name="other-agents">
 
 ```bash
-npx skills@latest add lucianmarden/modular-team-skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi, antigravity; omit -a to choose
+npx skills@latest add lucianmarden/modular-team-skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose
 ```
 
 When the installer asks which skills to take, include `setup-matt-pocock-skills`. To update, run `npx skills@latest update`, and re-run `add` to pick up new skills.

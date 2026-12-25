@@ -21,7 +21,7 @@ It writes into the repo you run it in:
 | `issue-tracker.md` | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
 | `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
-| An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
+| An `## Agent skills` block | `AGENTS.md`, plus an `@AGENTS.md` line in `CLAUDE.md` if you have one |
 
 You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
 
@@ -57,9 +57,9 @@ No. GitHub and local markdown under `.scratch/` ship as ready-made templates, an
 
 The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
 
-**It wrote to `CLAUDE.md`, but I'm on Codex.**
+**My team uses different agents. Do they all see the setup?**
 
-This is a known gap, and still open. The file-selection rule is "edit `CLAUDE.md` if it exists, else `AGENTS.md`". It checks which file exists, not which [harness](https://www.aihero.dev/ai-coding-dictionary/harness) is running. In a repo with a `CLAUDE.md` left over from Claude Code, the skill writes its `## Agent skills` block to a file Codex never reads. Users have two workarounds: move the block to `AGENTS.md` by hand, or keep `AGENTS.md` canonical and make `CLAUDE.md` a one-line pointer at it. If neither file exists, the skill asks you which to create instead of picking one. This has confused people who expected it to decide.
+Yes, as long as each [harness](https://www.aihero.dev/ai-coding-dictionary/harness) reads `AGENTS.md`, as Codex and Antigravity do. The `## Agent skills` block goes there, and if the repo has a `CLAUDE.md`, that file gets one `@AGENTS.md` line so Claude Code follows it. Earlier versions wrote the block to `CLAUDE.md` whenever that file existed, where Codex never read it. If your repo was set up that way, re-run the skill and it moves the block. The other rules in your `CLAUDE.md` stay there, so move any that your teammates' agents need too.
 
 **It didn't create my triage labels.**
 

@@ -80,10 +80,21 @@ Re-run both commands to update.
 </details>
 
 <details>
+<summary><strong>Antigravity</strong> (manual updates)</summary>
+
+```bash
+agy plugin install https://github.com/lucianmarden/modular-team-skills
+```
+
+Re-run the command to update.
+
+</details>
+
+<details>
 <summary><strong>Any other agent, or editable files</strong> (manual updates)</summary>
 
 ```bash
-npx skills@latest add lucianmarden/modular-team-skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi, antigravity; omit -a to choose
+npx skills@latest add lucianmarden/modular-team-skills -a <agent>  # cursor, opencode, devin, windsurf, amp, pi; omit -a to choose
 ```
 
 When the installer asks which skills to take, include `setup-matt-pocock-skills`. To update, run `npx skills@latest update`, and re-run `add` to pick up new skills.
