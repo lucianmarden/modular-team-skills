@@ -110,7 +110,7 @@ gh api "repos/{owner}/{repo}/rules/branches/$BASE" --jq 'any(.[]; .type == "pull
 
 ## Claiming
 
-The `assignees` field is an execution lease. The unit of lease is a spec: a `module-spec` or single-module spec and all its children have one holder, and so does everything else carrying the same `module:<name>` label. The exception is a `feature-spec`, whose unit is that one issue: no operation on it changes the assignees of its children, and a claim on it and a claim on one of its children never block each other.
+The `assignees` field is an execution lease, held by the sole assignee. It covers a spec (`module-spec` or single-module), all its children, and everything else with the same `module:<name>` label. For a child of a spec, `<n>` below is the spec. A `feature-spec` is leased alone: a claim on it and a claim on one of its children never block each other.
 
 **Current user**: `ME="$(gh api user --jq .login)"`.
 
@@ -136,34 +136,32 @@ query($owner:String!,$repo:String!,$ready:String!,$endCursor:String){repository(
 
 It hides children of a spec (claim the spec instead) and work whose PR is in review. An unclaimed spec with an open **Draft** PR was released part-way: it is pullable, and its next holder continues on that PR's branch.
 
-**Holder check**: prints who holds the lease, or nothing. When two people are assigned, the holder is whoever's **current** assignment is older; assignments that were since removed do not count.
+**Holder check**: prints every login assigned to the issue or to an open issue in its module.
 
 ```bash
-HOLDER='[.. | objects | select(has("assignees")) | . as $i | $i.assignees.nodes[].login as $who
-  | {who: $who, at: ([$i.timelineItems.nodes[] | select(.assignee.login == $who) | .createdAt] | max)}]
-  | group_by(.who) | map(min_by(.at)) | sort_by(.at, .who) | .[0].who // ""'
-FIELDS='assignees(first:10){nodes{login}} timelineItems(last:100,itemTypes:[ASSIGNED_EVENT]){nodes{... on AssignedEvent{createdAt assignee{... on Actor{login}}}}}'
-# the issue itself
-gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=<n> --jq "$HOLDER" -f query="query(\$owner:String!,\$repo:String!,\$n:Int!){repository(owner:\$owner,name:\$repo){issue(number:\$n){$FIELDS}}}"
-# its module: run this too when the issue carries a module:<name> label
-gh api graphql -F owner='{owner}' -F repo='{repo}' -f label="module:<name>" --jq "$HOLDER" -f query="query(\$owner:String!,\$repo:String!,\$label:String!){repository(owner:\$owner,name:\$repo){issues(first:100,states:OPEN,labels:[\$label]){nodes{$FIELDS}}}}"
+( set -eo pipefail
+  { gh issue view <n> --json assignees --jq '.assignees[].login'
+    # once per module:<name> label on the issue; never for a feature-spec
+    gh issue list --state open --limit 1000 --label "module:<name>" --json labels,assignees \
+      --jq '.[] | select(all(.labels[]; .name != "feature-spec")) | .assignees[].login'
+  } | sort -u )
 ```
 
-You hold the lease only when every command you ran prints `$ME`.
+Exactly `$ME`: you hold the lease. Nothing: it is free. Anything else: someone else is on it. If a command fails, you have no answer: run it again.
 
 **Claim**: the session's first write, before exploring or editing code.
 
-1. **Resolve the unit.** For a child of a `module-spec` or single-module spec, claim the parent spec; the child follows from step 5.
-2. **Pre-claim check.** Hard-stop and report the reason if the issue is not `OPEN`, if a **Holder check** prints another login, or if the issue you are about to build has open blockers (name them). Planning on a spec (`/grill-with-docs`, `/to-tickets`) may go ahead while it is blocked; writing code may not. If you already hold it, resume.
-3. **Write**: `gh issue edit <n> --add-assignee "@me"`.
-4. **Holder check again.** If it prints another login, that person won: run `gh issue edit <n> --remove-assignee "@me"`, stop, and tell the user who holds it.
-5. **Cascade** (skip for a `feature-spec`): `gh issue edit <child> <child> ... --add-assignee "@me"` on every open sub-issue. When `/to-tickets` creates children of a spec you hold, pass `--assignee "@me"`.
+1. **Pre-claim check.** Hard-stop with the reason if the issue is not `OPEN`, the **Holder check** prints another login, or the issue you are about to build has open blockers (name them). Planning (`/grill-with-docs`, `/to-tickets`) may go ahead while blocked.
+   - **It prints `$ME`, but this session did not claim it**: the lease cannot tell two sessions of one account apart. Check `git worktree list` for the branch in another worktree, then ask the user once whether another session is still on it. If so, stop. Don't ask if the user said to resume or continue, or an orchestrator dispatched you under its claim.
+2. **Write**, unless `<n>` is already assigned to you: `gh issue edit <n> --add-assignee "@me"`.
+3. **Holder check again.** Unless it prints exactly `$ME`, undo step 2 if it wrote (`--remove-assignee "@me"`), stop, and tell the user. If two people collide, both may back off; one simply tries again.
+4. **Cascade** (not for a `feature-spec`): assign yourself to every open sub-issue. Children `/to-tickets` creates later get `--assignee "@me"`.
 
-**Lease re-check**: before the first `git commit`, and again before `git push` or a merge, run the **Holder check**. If it does not print `$ME`, hard-stop without pushing. Being listed among the assignees is not enough.
+**Lease re-check**: before the first `git commit`, and again before `git push` or a merge, the **Holder check** must print exactly `$ME`. If not, hard-stop without pushing.
 
-**Handoff**: only when the user explicitly confirms the takeover. Remove the previous holder first (`gh issue edit <n> <child> ... --remove-assignee <login>`, without the children for a `feature-spec`), then **Claim**. While both are assigned, the previous holder keeps winning the check.
+**Release**: push your commits, then unassign yourself from the spec and **every** sub-issue, open or closed (for a `feature-spec`, that issue only). Leave the Draft PR open for the next holder.
 
-**Release**: push your commits, then remove your assignee from the spec and **every** sub-issue, open or closed (for a `feature-spec`, from that issue only). Leave the Draft PR open for the next holder.
+**Handoff**: only when the user explicitly confirms the takeover. Unassign the previous holder from the same issues, then **Claim**.
 
 **Stale recovery**: during `/triage`, a maintainer may release someone else's claim after confirming there is no active work. Never release a claim whose PR is open and Ready.
 
@@ -196,5 +194,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open decision sub-issues (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`) with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and ([.labels[].name] | any(IN("wayfinder:research","wayfinder:prototype","wayfinder:grilling","wayfinder:task"))) and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee "@me"`, followed by the **Holder check** under **Claiming**, as the session's first write. If another login holds it, remove yourself and take the next frontier ticket.
+- **Claim**: run **Claim** under **Claiming** on the ticket. If someone else is on it, take the next frontier ticket instead of stopping.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then re-fetch the latest map body (`gh issue view <map> --json body --jq .body`) and merge a context pointer (gist + link) under `## Decisions so far` before writing back (`gh issue edit <map> --body ...`).
