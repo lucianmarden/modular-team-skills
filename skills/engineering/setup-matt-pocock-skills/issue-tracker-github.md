@@ -104,7 +104,7 @@ gh api "repos/{owner}/{repo}/rules/branches/$BASE" --jq 'any(.[]; .type == "pull
 
 ## Claiming
 
-The `assignees` field is an execution lease. The unit of lease is a spec: a `module-spec` or single-module spec and all its children have one holder, and so does everything else carrying the same `module:<name>` label.
+The `assignees` field is an execution lease. The unit of lease is a spec: a `module-spec` or single-module spec and all its children have one holder, and so does everything else carrying the same `module:<name>` label. The exception is a `feature-spec`, whose unit is that one issue: no operation on it changes the assignees of its children, and a claim on it and a claim on one of its children never block each other.
 
 **Current user**: `ME="$(gh api user --jq .login)"`.
 
@@ -150,13 +150,13 @@ You hold the lease only when every command you ran prints `$ME`.
 2. **Pre-claim check.** Hard-stop and report the reason if the issue is not `OPEN`, if a **Holder check** prints another login, or if the issue you are about to build has open blockers (name them). Planning on a spec (`/grill-with-docs`, `/to-tickets`) may go ahead while it is blocked; writing code may not. If you already hold it, resume.
 3. **Write**: `gh issue edit <n> --add-assignee "@me"`.
 4. **Holder check again.** If it prints another login, that person won: run `gh issue edit <n> --remove-assignee "@me"`, stop, and tell the user who holds it.
-5. **Cascade**: `gh issue edit <child> <child> ... --add-assignee "@me"` on every open sub-issue. When `/to-tickets` creates children of a spec you hold, pass `--assignee "@me"`.
+5. **Cascade** (skip for a `feature-spec`): `gh issue edit <child> <child> ... --add-assignee "@me"` on every open sub-issue. When `/to-tickets` creates children of a spec you hold, pass `--assignee "@me"`.
 
 **Lease re-check**: before the first `git commit`, and again before `git push` or a merge, run the **Holder check**. If it does not print `$ME`, hard-stop without pushing. Being listed among the assignees is not enough.
 
-**Handoff**: only when the user explicitly confirms the takeover. Remove the previous holder first (`gh issue edit <n> <child> ... --remove-assignee <login>`), then **Claim**. While both are assigned, the previous holder keeps winning the check.
+**Handoff**: only when the user explicitly confirms the takeover. Remove the previous holder first (`gh issue edit <n> <child> ... --remove-assignee <login>`, without the children for a `feature-spec`), then **Claim**. While both are assigned, the previous holder keeps winning the check.
 
-**Release**: push your commits, then remove your assignee from the spec and **every** sub-issue, open or closed. Leave the Draft PR open for the next holder.
+**Release**: push your commits, then remove your assignee from the spec and **every** sub-issue, open or closed (for a `feature-spec`, from that issue only). Leave the Draft PR open for the next holder.
 
 **Stale recovery**: during `/triage`, a maintainer may release someone else's claim after confirming there is no active work. Never release a claim whose PR is open and Ready.
 

@@ -55,7 +55,7 @@ The single feature branch (`feat/mod-<module-spec-id>-<module>`) and accompanyin
 _Avoid_: per-ticket PR chain, shared multi-module dev branch
 
 **Claim**:
-An active execution lease on a spec, all its child **Issues**, and the module it edits, recorded through the **Issue tracker**'s assignee field before work begins and re-verified before committing and pushing so concurrent developers never build the same item or edit the same module.
+An active execution lease on a spec, all its child **Issues**, and the module it edits, recorded through the **Issue tracker**'s assignee field before work begins and re-verified before committing and pushing so concurrent developers never build the same item or edit the same module. A **Claim** on a **Feature spec** covers that **Issue** alone, never its children.
 _Avoid_: lock, hard reservation
 
 ## Relationships

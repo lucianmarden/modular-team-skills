@@ -25,10 +25,12 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 ## Claiming
 
-- **Pull pool**: scan `.scratch/<feature-slug>/` in the main checkout for files with `Status: ready-for-agent`, `Claimed by: none` (or absent) and no open blocker. A spec with child files is claimed as a unit: list the spec, not its children.
-- **Claim**: read the file (and its parent spec) in the main checkout first. Hard-stop if `Claimed by:` names someone else, if another open file with the same `Target module:` is claimed by someone else, or if the issue you are about to build has an open blocker (planning with `/grill-with-docs` or `/to-tickets` may go ahead). Otherwise write `Claimed by: <your-git-user>` on the spec and every open child file as the session's first write, then read it back.
+The `Claimed by:` line is an execution lease. The unit of lease is a spec: a `module-spec` or single-module spec and all its child files have one holder. The exception is a `feature-spec`, whose unit is that one file: no operation on it changes the `Claimed by:` line of its children, and a claim on it and a claim on one of its children never block each other.
+
+- **Pull pool**: scan `.scratch/<feature-slug>/` in the main checkout for files with `Status: ready-for-agent`, `Claimed by: none` (or absent) and no open blocker. For a `module-spec` or single-module spec, list the spec, not its children.
+- **Claim**: read the file (and its parent spec) in the main checkout first. Hard-stop if `Claimed by:` names someone else, if another open file with the same `Target module:` is claimed by someone else, or if the issue you are about to build has an open blocker (planning with `/grill-with-docs` or `/to-tickets` may go ahead). Otherwise write `Claimed by: <your-git-user>` on the spec and every open child file (for a `feature-spec`, on that file only) as the session's first write, then read it back.
 - **Holder check / Lease re-check**: re-read `Claimed by:` in the main checkout before committing.
-- **Handoff / Release**: overwrite `Claimed by:` with the new user, or with `none`, on the spec and every child file. A handoff needs the user's explicit confirmation.
+- **Handoff / Release**: overwrite `Claimed by:` with the new user, or with `none`, on the spec and every child file (for a `feature-spec`, on that file only). A handoff needs the user's explicit confirmation.
 
 Sessions that share one git user are indistinguishable here, so run one session per module at a time.
 
