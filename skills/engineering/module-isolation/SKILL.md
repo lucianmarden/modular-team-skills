@@ -68,6 +68,6 @@ Follow this exact sequence:
 Closing an ICR issue does **not** by itself mean new code exists on the base branch:
 
 - **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the **Contract record** and records on the ICR which issue delivers it.
-  - **Another module delivers it**: your ticket is now blocked by that module's issue, which closes when its code reaches the base branch. Once unblocked, merge the latest base ref into your branch and update your contract double to `C-xx@v(N+1)`.
+  - **Another module delivers it**: your ticket is now blocked by that module's issue, which closes when its code reaches the base branch. Once unblocked, merge the latest base ref into your branch, handling conflicts as the tracker doc's **Get the branch** says, and update your contract double to `C-xx@v(N+1)`.
   - **Your own module delivers it** (a provider-side change): your ticket is unblocked and now includes the new contract version. Implement it there.
 - **When `/triage` rejects an ICR (`wontfix`)**, it removes the blocker edge and posts the rejection rationale. Always read the closed ICR's resolution comment before resuming: on `wontfix`, implement within the existing contract inside **Owned scope** or escalate to the user; never code against a rejected proposal.

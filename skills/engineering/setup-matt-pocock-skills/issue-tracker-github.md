@@ -67,7 +67,13 @@ query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){
 
 `state` is `OPEN`, `MERGED` or `CLOSED` (closed without merging).
 
-**Get the branch**: run `git fetch origin`, then take the first that exists: the `headRefName` of the open PR; `origin/<canonical branch>`; a local `<canonical branch>`; a new branch from `origin/$BASE`.
+**Get the branch**: run `git fetch origin`, then take the first that exists: the `headRefName` of the open PR; `origin/<canonical branch>`; a local `<canonical branch>`; a new branch from `origin/$BASE`. A reused branch may lack a teammate's pushes, or code its issue was blocked on. So before writing anything on it, and only once your **Claim** has succeeded:
+
+1. **Check it out.** With no local copy, create one from `origin/<branch>`.
+2. **Catch up with the remote copy**, if there is one: `git merge origin/<branch>`. This fast-forwards a local copy that is only behind, and keeps both sides' commits when it has diverged.
+3. **Catch up with the base**: `git merge origin/$BASE`.
+
+Never rebase, reset or force-push it: others may have it. In either merge, resolve conflicts only in files you may edit (**Owned scope**, or as the **Shared scope policy** allows). If any other file conflicts, run `git merge --abort`, stop, and tell the user which files. If uncommitted changes block the checkout or a merge, stop and tell the user; never discard them.
 
 **Draft PR**: open it on the first push that puts the branch ahead of the base ref:
 `gh pr create --draft --base "$BASE" --head "<branch>" --title "[<module>] <summary>" --body "Closes #<number>"`.
