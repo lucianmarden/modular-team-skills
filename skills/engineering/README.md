@@ -11,7 +11,7 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
 - **[triage](./triage/SKILL.md)**: Move bugs, enhancements, and cross-module interface change requests (`interface-change`) through a state machine of triage roles.
 - **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[setup-matt-pocock-skills](./setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, claiming primitives, modular workflow labels, triage labels, domain doc layout). Run once per repo, and again after updating the skills.
-- **[to-spec](./to-spec/SKILL.md)**: Turn the current conversation or a cleared wayfinder map into a spec with user stories, module partition, and versioned inter-module interface contracts.
+- **[to-spec](./to-spec/SKILL.md)**: Turn the current conversation, a tracker issue or a cleared wayfinder map into a spec with user stories, module partition, and versioned inter-module interface contracts.
 - **[to-module-specs](./to-module-specs/SKILL.md)**: Split a multi-module Feature Spec into self-contained, unassigned Module Specs, a closing composition slice, and an optional seam-skeleton issue for agile pull-based team development.
 - **[to-tickets](./to-tickets/SKILL.md)**: Break a single-module spec or Module Spec into module-scoped tracer-bullet tickets plus a closing module-acceptance ticket, each declaring its blocking edges.
 - **[implement](./implement/SKILL.md)**: Claim and build a Module Spec or ticket on its Module integration branch inside owned scope, driving `/tdd`, `/test-module`, `/change-review`, and two-tier PR close-out.

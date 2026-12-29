@@ -43,6 +43,7 @@ There are no PRs, but the two tiers still hold: an issue that another module wai
 | Slice ticket, `[module-acceptance]` | 1 | its commits are on the module branch |
 | `contract-impl` or `bug` under a spec | 2 | the module branch is merged into the base branch |
 | Spec, `seam-skeleton`, `composition`, any other code issue | 2 | its branch is merged into the base branch |
+| Issue that delivers no code (decision ticket, resolved ICR, `wontfix`, an issue that a spec replaced) | none | it is resolved |
 
 - **Get the branch**: `feat/mod-<feature-slug>-<module>` for a spec and all its children; `feat/seam-<feature-slug>`, `feat/comp-<feature-slug>`, `feat/icr-<NN>-<module>` or `fix/<slug>` otherwise. Reuse it if it exists, else create it from the base branch. A reused branch may predate code its issue was blocked on, so before writing anything on it, and only once your **Claim** has succeeded, check it out and run `git merge <base-branch>`. Never rebase or force-push it: others may have it. Resolve conflicts only in files you may edit (**Owned scope**, or as the **Shared scope policy** allows). If any other file conflicts, run `git merge --abort`, stop, and tell the user which files. If uncommitted changes block the checkout or the merge, stop and tell the user; never discard them. A repo with no modules may stay on its active branch.
 - **Landed**: a Tier 2 child has landed when its commits are on the module branch and its file has a `Landed on: <branch> (<sha>)` line.

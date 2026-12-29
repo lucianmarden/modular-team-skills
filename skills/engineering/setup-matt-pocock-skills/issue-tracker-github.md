@@ -52,7 +52,7 @@ This section is the single source of truth for branches, tiers and closing. Skil
 - **Tier 1 closes on push**: `gh issue comment <ticket> --body "Landed on <branch> (<sha>), tracked in PR #<pr>." && gh issue close <ticket>`. This unblocks the next slice with no review wait.
 - **Tier 2 closes only on merge**: never run `gh issue close` on it before its PR merges into the base branch. A child issue labelled `contract-impl` or `bug` is **always** Tier 2, because other modules may be waiting for it. It counts as **landed** once its commits are on the branch and the module PR body carries its own `Closes #<n>` line.
 - **Same-PR rule**: never add a `blocked-by` edge from an issue to a Tier 2 issue delivered by the **same PR**. The blocker would close only on a merge that itself waits for the blocked issue. Order work inside one module by checking what has **landed**, as the **Ready gate** does.
-- Non-code issues (`wayfinder` decision tickets, resolved ICRs, `wontfix` rejections) close directly with `gh issue close`.
+- Issues that deliver no code (`wayfinder` decision tickets, resolved ICRs, `wontfix` rejections, an issue that a spec replaced) close directly with `gh issue close`.
 
 **Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"`. Never commit code directly to it; the only exception is documentation landing under **Global domain docs** below. Compare against the **base ref** `origin/$BASE`, after `git fetch origin`; the local `$BASE` may be stale. GitHub acts on `Closes #<n>` only when a PR merges into the **default branch**, and only while the repo's auto-close setting is on. Otherwise close Tier 2 issues by hand after `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'` prints `true`.
 

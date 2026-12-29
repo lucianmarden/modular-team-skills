@@ -1,6 +1,6 @@
 ## What it does
 
-`to-spec` turns the conversation you have just had into a **[spec](https://www.aihero.dev/ai-coding-dictionary/spec)**, and publishes it to your issue tracker as a single issue.
+`to-spec` turns the conversation you have just had, or an issue you point it at, into a **[spec](https://www.aihero.dev/ai-coding-dictionary/spec)**, and publishes it to your issue tracker as a single issue.
 
 It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones.
 
@@ -17,6 +17,7 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 | Decided, single-module build spanning several sessions | `/to-spec`, then [to-tickets](https://aihero.dev/skills-to-tickets) |
 | Decided, multi-module team build | `/to-spec` (`feature-spec`), then [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) |
 | A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | `/to-spec #<map_issue>` (publishes a root delivery spec citing `Derived from #<map_issue>` and offers to close the map) |
+| [triage](https://aihero.dev/skills-triage) says an enhancement needs a spec | `/to-spec #<issue>` (reads the issue and its comments, and closes it once the new spec replaces it) |
 
 ## Prerequisites
 
@@ -33,6 +34,10 @@ So the spec does not validate or decide anything. It records what you decided, i
 Before it writes anything, `to-spec` sketches the module partition, any versioned **interface contracts** (`C-01@v1`), and the **seams** where the feature will be tested, then checks them with you. It prefers keeping cohesive work inside one deep module; when multiple modules participate, it locks their disjoint owned-scope root globs, acyclic dependency direction, composition-root ownership, and versioned seam contracts, tagging the parent `feature-spec` (without `ready-for-agent`) so [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) can fan out unassigned Module Specs safely.
 
 Other skills use those agreed seams later. [tdd](https://aihero.dev/skills-tdd) works only at seams you agreed in advance. [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) reviews the diff against the spec, so a seam nobody agreed to shows up as a review finding. Both connections go through this document. That is why you should take the seam conversation seriously here, and not leave it for implementation.
+
+## Starting from an existing issue
+
+When you pass an issue, the new spec cites it as `Derived from #<issue>`. `to-spec` then closes the original with a comment that points to the spec, so the work is not tracked twice. Anything the original was blocking now waits for the spec instead. When you pass a pull request, `to-spec` links the two and asks you whether to close it, because the code in it may still be useful.
 
 ## Common questions
 

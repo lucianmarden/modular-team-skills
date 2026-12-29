@@ -34,10 +34,10 @@ Five **state** roles:
 - `needs-triage`: maintainer needs to evaluate
 - `needs-info`: waiting on reporter for more information
 - `ready-for-agent`: fully specified, ready for an AFK agent (never applied directly to an `interface-change` decision issue; applied to the target module's spawned contract-implementation issue once approved)
-- `ready-for-human`: needs human implementation
+- `ready-for-human`: needs a human, to implement it or to get a spec written first
 - `wontfix`: will not be actioned
 
-For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge.
+For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge, unless its triage comment says "needs a spec".
 
 Every triaged issue should carry one category role and one state role. If state roles conflict, flag it and ask the maintainer before doing anything else.
 
@@ -105,6 +105,9 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
         - **Live calls** (already on the base branch, or where the table picks Level 2) stay on `vN` until the provider's code is on the base branch, or merging them would break it. Say so in the issues that move new code. Publish one Level 2 migration per consumer module, the requester's included, blocked by the provider issue and that module's open **Module spec**, if any. Never block that **Module spec** or the requester ticket on the provider instead: two modules that consume each other would deadlock.
         - **Post-ship**, no `composition` would catch a missing provider, so new code waits too. Block the requester ticket on the provider issue (unless it is that issue); it then moves its module's live calls itself. Other consumer modules get the Level 2 migration.
      5. Comment on the ICR which issues deliver the change and move the requester's live calls, and what the requester still waits for. Then close it, which clears its own `blocked-by` edges.
+   - **`enhancement` (issue or PR) that spans modules**, in a repo with more than one module: do not apply `ready-for-agent`, because no single **Owned scope** covers the work.
+     - It spans modules when production code of more than one module has to change. Using an existing **Interface contract** as it is does not count. Neither does work inside one module that also needs one contract added or changed: brief that as usual, and its implementer files the `interface-change`.
+     - Instead of a brief, post a comment with the settled requirements, the modules involved, and the contracts likely to change. Apply `ready-for-human` with the reason "needs a spec", and tell the user to run `/to-spec <issue or PR>`.
    - `ready-for-agent` (for `bug`, `enhancement`, or PR): post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)), and add the `module:<name>` label in a repo with more than one module.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
@@ -117,7 +120,7 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
 
 ## Quick state override
 
-If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent` without a grilling session, ask whether they want to write an agent brief.
+If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent` without a grilling session, ask whether they want to write an agent brief. If the issue is an enhancement that plainly spans modules (step 5), say once in that confirmation that it needs a spec, then do what they decide.
 
 ## Needs-info template
 
