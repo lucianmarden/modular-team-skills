@@ -50,14 +50,13 @@ Explain concretely why `<requester-module>` cannot satisfy its specification pur
 
 ## Local Markdown Template (`.scratch/`)
 
-Write to `.scratch/<feature-slug>/issues/icr-<NN>-<slug>.md` (Feature-level `issues/`, never under `modules/<target-module>/issues/`, so an unclaimed target Module Spec is not hidden by an unclosed child file) in the main checkout:
+Write to `.scratch/<feature-slug>/issues/icr-<NN>-<slug>.md` (Feature-level `issues/`, never under `modules/<target-module>/issues/`, so the target Module Spec does not look sliced) in the main checkout:
 
 ```markdown
 # ICR-<NN>: [interface-change][<target-module>] <concise summary>
 
 **Kind:** interface-change
 **Status:** needs-triage
-**Claimed by:** none
 **Blocked by:** none
 **Contract:** `<C-xx@vN>` -> `<C-xx@v(N+1)>`
 **Requester:** `<requester-module>` (`<requester-ticket-path>`)

@@ -73,7 +73,7 @@ If the breakdown clearly will not fit one reviewable PR, say so and propose deli
 
 Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
-- **Local files** -> write one file per ticket under `.scratch/<feature-slug>/modules/<module-name>/issues/<NN>-<slug>.md` when slicing a **Module spec** (or `.scratch/<feature-slug>/issues/<NN>-<slug>.md` for a standalone single-module feature), numbered from `01` in dependency order (blockers first), propagating `Claimed by:` from the parent **Module spec**. Use the per-ticket file template below: one ticket per file, never a single combined file.
+- **Local files** -> write one file per ticket under `.scratch/<feature-slug>/modules/<module-name>/issues/<NN>-<slug>.md` when slicing a **Module spec** (or `.scratch/<feature-slug>/issues/<NN>-<slug>.md` for a standalone single-module feature), numbered from `01` in dependency order (blockers first). Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, or one described under "Other")** -> publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue and assign it to yourself (tracker doc's **Claim**, cascade step). A spec and its children always share one holder; to hand the work to someone else, **Release** the whole spec. Apply the `ready-for-agent` triage label unless instructed otherwise, plus the parent's `module:<name>` label.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
@@ -87,7 +87,6 @@ Don't close or modify any parent issue, except to narrow it for **Parts** in ste
 **Kind:** ticket
 **Parent:** <path to the parent spec>
 **Status:** ready-for-agent
-**Claimed by:** <owner-or-none>
 **Target module:** `<module-name>`
 **Owned scope:** `<module-root-glob>`
 **Contracts touched:** `<C-xx@vN or None>`

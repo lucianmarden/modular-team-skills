@@ -5,7 +5,7 @@ A universal collection of agent skills for contract-first, module-isolated agile
 ## Language
 
 **Issue tracker**:
-The tool that hosts a repo's issues: GitHub Issues or a local `.scratch/` markdown convention, or another tool the user describes during setup. Skills like `to-spec`, `to-module-specs`, `to-tickets`, `implement`, and `triage` read from and write to it.
+The tool that hosts a repo's issues: GitHub Issues, a local `.scratch/` markdown convention for one developer, or another tool the user describes during setup. Skills like `to-spec`, `to-module-specs`, `to-tickets`, `implement`, and `triage` read from and write to it.
 _Avoid_: backlog manager, backlog backend, issue host
 
 **Issue**:
@@ -59,7 +59,7 @@ The single feature branch (`feat/mod-<module-spec-id>-<module>`) and accompanyin
 _Avoid_: per-ticket PR chain, shared multi-module dev branch
 
 **Claim**:
-An active execution lease on a spec, all its child **Issues**, and the module it edits, recorded through the **Issue tracker**'s assignee field before work begins and re-verified before committing and pushing so concurrent developers never build the same item or edit the same module. A **Claim** on a **Feature spec** covers that **Issue** alone, never its children.
+An active execution lease on a spec, all its child **Issues**, and the module it edits, recorded through the **Issue tracker**'s assignee field before work begins and re-verified before committing and pushing so concurrent developers never build the same item or edit the same module. A **Claim** on a **Feature spec** covers that **Issue** alone, never its children. The local markdown tracker, being for one developer, records none.
 _Avoid_: lock, hard reservation
 
 ## Relationships

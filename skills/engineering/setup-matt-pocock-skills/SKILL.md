@@ -43,7 +43,7 @@ Lead each section with the recommended answer so the user can accept it in a wor
 Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. Otherwise (or if the user prefers), offer:
 
 - **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI; recommended for multi-developer agile teams)
-- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote; uncommitted local files cannot coordinate real-time claiming across teammates on separate machines)
+- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (for one developer; needs neither a remote nor `gh`)
 - **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph, and record it as freeform prose. Cover every operation the GitHub template names under **Delivery lifecycle** and **Claiming**, because other skills call them by name
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub template carries a "PRs as a request surface" flag, defaulted **off**. Leave it off on a first run: a user who wants external PRs in the triage queue can flip it in the file later.
@@ -116,3 +116,5 @@ Then write the docs files the user confirmed in step 3, from the seed templates 
 ### 5. Done
 
 Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later, and should re-run this skill after updating the skills, or to switch issue trackers: a re-run keeps their edits.
+
+After a switch from local markdown to GitHub, say that the existing `.scratch/` issues stay where they are, and offer to publish the open ones to GitHub, but do so only after the user confirms.

@@ -43,7 +43,7 @@ The tracker options:
 | **Local markdown** | files under `.scratch/<feature>/` in this repo | nothing, not even a remote |
 | **Other** | wherever you say | one paragraph from you describing the workflow |
 
-The first two ship as templates in the skill and work out of the box. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
+The first two ship as templates in the skill and work out of the box. Local markdown is a full option for one developer, not a fallback, and works in a project with no remote. It does not record who is working on what, so a team needs GitHub. The two are alternatives: pick one per repo.
 
 "Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 
@@ -56,6 +56,10 @@ No. GitHub and local markdown under `.scratch/` ship as ready-made templates, an
 **Do I need to re-run it after updating the skills?**
 
 Yes. The skills can update themselves, but the files in `docs/agents/` are copies, and an old `issue-tracker.md` can lack an operation that a newer skill calls by name. Earlier versions of the closing message told you to re-run only to switch trackers or start over. That was wrong.
+
+**What happens to my local issues if I switch to GitHub?**
+
+They stay in `.scratch/`. Setup offers to publish the open ones to GitHub, and does it only if you confirm.
 
 **Will a re-run overwrite my edits?**
 

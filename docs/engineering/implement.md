@@ -43,7 +43,7 @@ A full run has six steps, in order:
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
-Your claim on the spec carries over from ticket to ticket. The tracker records your account, not your session, so it cannot stop a second session of yours from editing the same branch. That is why a fresh session that finds the spec already claimed by you asks once whether another session is still working on it. Type `/implement #43, continue` to skip the question.
+Your claim on the spec carries over from ticket to ticket. GitHub records your account, not your session, so it cannot stop a second session of yours from editing the same branch. That is why a fresh session that finds the spec already claimed by you asks once whether another session is still working on it. Type `/implement #43, continue` to skip the question. The local tracker is for one developer and records no claim, so there the agent asks only when the branch is open in another worktree.
 
 ## Small changes
 

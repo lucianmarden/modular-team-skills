@@ -32,7 +32,7 @@ If a condition turns out false, stop and say which:
 
 A small change, or a larger plan that exists only in the conversation, needs no issue, so don't create one. This section replaces steps 1 and 6 of the **Process**, and there is no lease to re-check.
 
-- **Start**: in a repo with modules and a tracker, run the `module:<name>` query of the **Holder check** (locally, read `Claimed by:` in open files with that `Target module:`) and stop if it names another developer. This takes no lease, so someone can still claim the module while you work. Then create `fix/<slug>`, `chore/<slug>` or `feat/<slug>` from the freshly fetched base branch on GitHub, run **Get the branch** on a local tracker, or stay on the active branch with no tracker. Note the commit you start from.
+- **Start**: in a repo with modules and a tracker, run the `module:<name>` query of the **Holder check** and stop if it names another developer. This takes no lease, so someone can still claim the module while you work. Then create `fix/<slug>`, `chore/<slug>` or `feat/<slug>` from the freshly fetched base branch on GitHub, run **Get the branch** on a local tracker, or stay on the active branch with no tracker. Note the commit you start from.
 - **Deliver**: commit. On GitHub, push, open a Draft PR with the body from the "pr" skill, and mark it ready once the **CI check** of the **Ready gate** passes. On a local tracker, ask before merging into the base branch.
 
 ## Process
