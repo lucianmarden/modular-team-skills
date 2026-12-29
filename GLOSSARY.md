@@ -43,7 +43,7 @@ A Tier 2 **Issue** (labelled `contract-impl` and `ready-for-agent`) spawned when
 _Avoid_: untagged ICR follow-up, drive-by contract commit
 
 **Seam skeleton**:
-An unassigned prerequisite **Issue** (labelled `seam-skeleton`) that lands public entrypoint type and signature stubs on the base branch before parallel **Module specs** unblock in statically typed codebases.
+An unassigned prerequisite **Issue** (labelled `seam-skeleton`) that lands public entrypoint type and signature stubs on the base branch before parallel **Module specs**, or consumers of a new **Interface contract** version, unblock in statically typed codebases.
 _Avoid_: mock branch, bootstrap PR
 
 **Composition slice**:

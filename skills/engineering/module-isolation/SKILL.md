@@ -21,7 +21,7 @@ Before writing production code or tests, identify from the **Module spec**, tick
 - **Shared scope policy**: explicit rules for repo-wide paths outside any single module (such as lockfiles recalculated strictly from this module's manifest, or module-prefixed migrations). Any shared path not permitted by the policy is off-limits.
 - **Contract versions**: every `Provided` and `Consumed` **Interface contract** version (`C-xx@vN`), resolved against its **Contract record** (tracker doc) as the single source of truth: the parent **Feature spec**, or the issue named on a `Contract record:` line.
 
-**Prerequisite seam-skeleton exemption:** An issue carrying the `seam-skeleton` label exists solely to land public entrypoint type definitions and unimplemented signature stubs on the base branch before parallel module branches split. A `seam-skeleton` issue may touch multiple modules' public entrypoints, and must contain zero business logic.
+**Prerequisite seam-skeleton exemption:** An issue carrying the `seam-skeleton` label exists solely to land public entrypoint type definitions and unimplemented signature stubs on the base branch before parallel module branches split, or before consumers move to a new contract version. A `seam-skeleton` issue may touch multiple modules' public entrypoints, and must contain zero business logic. It adds a stub beside a working implementation, never in place of it.
 
 **Composition exemption:** An issue carrying the `composition` label may edit only the composition-root paths and cross-module end-to-end tests listed in its body. It wires modules through their public entrypoints and never edits a module's internals. If wiring exposes a defect inside a module, file it as a `bug` (or an ICR when the contract itself is wrong) and make it a blocker of the `composition`.
 
@@ -65,9 +65,9 @@ Follow this exact sequence:
 
 ## 5. Resume safely after an ICR decision
 
-Closing an ICR issue does **not** by itself mean new code exists on the base branch:
+Read the closed ICR's resolution comment before resuming.
 
-- **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the **Contract record** and records on the ICR which issue delivers it.
-  - **Another module delivers it**: your ticket is now blocked by that module's issue, which closes when its code reaches the base branch. Once unblocked, merge the latest base ref into your branch, handling conflicts as the tracker doc's **Get the branch** says, and update your contract double to `C-xx@v(N+1)`.
-  - **Your own module delivers it** (a provider-side change): your ticket is unblocked and now includes the new contract version. Implement it there.
-- **When `/triage` rejects an ICR (`wontfix`)**, it removes the blocker edge and posts the rejection rationale. Always read the closed ICR's resolution comment before resuming: on `wontfix`, implement within the existing contract inside **Owned scope** or escalate to the user; never code against a rejected proposal.
+- **When `/triage` approves an ICR**, the new version (`C-xx@v(N+1)`) in the **Contract record** is as settled as `v1` was, even though its code may not exist yet. Start as soon as your ticket has no open blockers.
+  - **Another module delivers it**: update your contract double to `C-xx@v(N+1)` and build and merge new code against that, without waiting for the provider. Leave calls that are already on the base branch on `vN`: a separate migration issue moves them. Move them yourself only if your ticket is that migration, or waited for the provider's issue. If `/triage` did block your ticket on another issue (a `seam-skeleton`, or the provider's issue when the **Feature spec** is closed), wait for it to close, then merge the latest base ref into your branch, handling conflicts as the tracker doc's **Get the branch** says.
+  - **Your own module delivers it** (a provider-side change): your ticket now includes the new contract version. Implement it there.
+- **When `/triage` rejects an ICR (`wontfix`)**, it removes the blocker edge and posts the rejection rationale. Implement within the existing contract inside **Owned scope** or escalate to the user; never code against a rejected proposal.

@@ -15,7 +15,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
    - If the target has open blockers, hard-stop and name them, even when the user passed the reference directly.
    - Run **Claim**. Hard-stop if another developer holds the issue, its parent spec, or its module.
    - If the target is a `contract-impl` or `bug` whose parent **Module spec** is already closed, it missed that module's PR: re-parent it to the open **Feature spec** (or make it top-level if that is closed too), add it as a blocker on the open `composition`, and deliver it on its own branch.
-   - If this issue was previously blocked by an **Interface change request** (`interface-change`), read the closed ICR's resolution comment before writing code so a `wontfix` rejection is never mistaken for an implemented contract change.
+   - If this issue was previously blocked by an **Interface change request** (`interface-change`), read the closed ICR's resolution comment before writing code and resume as `module-isolation` describes: approval settles the contract but does not mean the provider's code exists, and `wontfix` means the contract stays as it was.
    - Run **Get the branch** for the row of the lifecycle table that matches the issue. Never commit directly on the base branch.
 
 2. **Build inside Owned scope.** Call the Skill tool twice, for "module-isolation" and "tdd", driving red-green slices at pre-agreed seams strictly inside **Owned scope** (and any allowed **Shared scope policy**). Read the global-tier domain docs plus only the active module's module-tier docs, if present (`docs/agents/domain.md` says where both live).

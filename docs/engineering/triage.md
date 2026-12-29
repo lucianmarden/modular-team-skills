@@ -97,7 +97,17 @@ The blocked case is accepted as real, but the name is undecided (`blocked` versu
 | Sliced or in flight, PR still in Draft | A `contract-impl` sub-issue on the same branch |
 | PR in review, or already merged | A separate `contract-impl` issue with its own PR |
 
-A breaking change that other modules already consume rolls out in three steps: the provider serves both versions, each consumer gets a migration issue, and a last issue removes the old version once every consumer, including the one that asked for the change, has merged its move. The Feature Spec cannot close until all of them have merged.
+A breaking change that other modules already consume rolls out in three steps: the provider serves both versions, each consumer moves to the new one, and a last issue removes the old version once every consumer, including the one that asked for the change, has merged its move. The Feature Spec cannot close until all of them have merged.
+
+While the Feature Spec is open, how a consumer moves depends on its code:
+
+| Consumer code | How it moves |
+| --- | --- |
+| New, not yet on the base branch | Right away, against a double of the new version. The `composition` checks the real integration |
+| New, but importing the provider directly in a statically typed codebase | After a small `seam-skeleton` with the new signature has merged |
+| A call that already works on the base branch | It stays on the old version until the provider has merged, then moves in its own migration issue, so the base branch never breaks |
+
+After the feature has shipped, no `composition` is left to catch a missing provider, so new code waits for the provider's merge too.
 
 **How is this different from `/diagnosing-bugs`?**
 The verification step here is shallow on purpose. It answers "is this real, and roughly where does it live", and does not look for a root cause. If a bug does not reproduce from the reporter's steps in a few minutes, use `needs-info`, or use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) if you want to investigate it now. Neither skill's text mentions the other yet. A user reported that gap, and it is still open.

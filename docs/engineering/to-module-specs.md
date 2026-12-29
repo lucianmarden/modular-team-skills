@@ -25,7 +25,7 @@ Before publishing anything, `to-module-specs` checks four invariants: disjoint o
 
 When statically typed modules import newly introduced public entrypoints directly, `to-module-specs` proposes three tiers in the unassigned pull pool:
 
-- **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly.
+- **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly. If a contract changes later, [triage](https://aihero.dev/skills-triage) can add another one for the new signature.
 - **`module-spec` (one per module, parallel)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
 - **`composition` (mandatory closing slice)**: blocked by every participating `module-spec` (plus any Level 2 `interface-change` or standalone `contract-impl` spawned under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together (or run cross-module E2E verification) and close the Feature Spec on merge.
 

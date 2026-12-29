@@ -28,7 +28,7 @@ Ensure these labels exist (create on demand with `gh label create <name> --force
 
 - `feature-spec`: multi-module parent Feature Spec holding the module partition and authoritative versioned interface contracts (`C-01@v1`). Never carries `ready-for-agent`.
 - `module-spec`: self-contained per-module spec issued under a Feature Spec.
-- `seam-skeleton`: prerequisite signature-only stub issue landed on the base branch before parallel module specs unblock.
+- `seam-skeleton`: prerequisite signature-only stub issue landed on the base branch before parallel module specs, or consumers of a new contract version, unblock.
 - `composition`: closing slice that wires concrete modules at the composition root once every participating `module-spec` closes.
 - `interface-change`: cross-module Interface Change Request (ICR). Never carries `ready-for-agent`.
 - `contract-impl`: implementation issue spawned when `/triage` approves an `interface-change`.
@@ -81,7 +81,7 @@ If the repo's plan has no draft PRs, push the branch without a PR and open the P
 
 **Closing keywords**: GitHub ignores every number after the first in `Closes #10, #11`. Write one `Closes #<n>` line per Tier 2 issue. Only the `composition` PR closes a `feature-spec`.
 
-**Contract record**: the one place that lists a contract's supported versions. It is the `feature-spec`, unless the issue has a `Contract record: #<n>` line (post-ship work, written by `/triage`). Then it is the `## Supported contract versions` section of that issue, which is still read and edited after the issue closes. A listed version is supported, even when a newer one is listed beside it.
+**Contract record**: the one place that lists a contract's supported versions. It is the `feature-spec`, unless the issue has a `Contract record: #<n>` line (post-ship work, written by `/triage`). Then it is that issue: in an ICR, its `## Supported contract versions` section, which is still read and edited after the issue closes. If the `feature-spec` is reopened, first merge that section into it, delete the section, and point every `Contract record:` line at the `feature-spec`, so there is never a second list. A listed version is supported, even when a newer one is listed beside it.
 
 **Ready gate**: run every check before `gh pr ready <pr>`. If one fails, leave the PR in Draft and report which.
 

@@ -81,36 +81,30 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
 
 5. **Apply the outcome:**
    - **Approved `interface-change` (ICR)**:
-     Triage writes race with developers claiming, marking PRs ready and merging. **Re-read** the state each step depends on right before writing, and once more after. If it moved, redo the step for the new state.
+     Developers claim and merge while you write, so **re-read** the state a step depends on right before and after writing, and redo the step if it moved. Add only the `blocked-by` edges named here. Where the blocker would be a slice ticket, use its parent spec: a slice closes before its code is merged.
 
-     1. **Choose the rollout.** If the change is additive, or the requester is the only consumer and none of its code is merged, the provider changes the contract in one step. Otherwise it is a breaking change with other consumers: use **expand-contract** (below).
-     2. **Bump the contract** in its **Contract record** (defined in the tracker doc), which is the **Feature spec** while that is open. Re-fetch the record's body, take the next free version for that contract ID (another ICR may already have used `v(N+1)`), merge your change into that latest body, write it, and read it back. Add `v(N+1)` as its own entry and keep the entries of older versions beside it, because the **Ready gate** accepts any version the record still lists. Only a one-step breaking change removes the older entries now. If the **Feature spec** is closed, reopen it only if the maintainer explicitly wants to extend the feature; otherwise leave it unedited and treat this as post-ship work. The **Contract record** is then the ICR that already has a `## Supported contract versions` section for this contract, or, if there is none, this ICR: add that section, starting with the version now in force. Give the requester ticket, its parent spec if it has one, and every issue below a `Contract record: <that ICR>` line, and make every issue below top-level, citing `Related to #<feature-spec>`.
-     3. **Route the provider's work** by the live state of the target module (the provider):
+     1. **Record the new version** in the **Contract record** (see the tracker doc). Re-fetch its body, add the next free version (another ICR may have used `v(N+1)`) beside the older entries, write it, and read it back. Keep `vN` listed, so open work on it still passes the **Ready gate**.
+        - **Feature spec open**: it is the record. Reopen a closed one, with its `composition` (unassigned), only if the maintainer explicitly wants to extend the feature.
+        - **Post-ship work** (**Feature spec** closed or absent): leave it unedited. The record is the ICR that already has a `## Supported contract versions` section for this contract, else this ICR: add that section, starting with the version now in force. Put a `Contract record: <that ICR>` line on the requester ticket, its parent spec if any, and every issue below, and make every new issue top-level, citing `Related to #<feature-spec>`.
+     2. **Pick the provider issue** by the live state of the provider module. Post-ship, only the first and last rows apply.
 
-        | Target module | Who delivers `C-xx@v(N+1)` |
+        | Module that has to change | Who delivers |
         | --- | --- |
-        | Is the requester's own module | The **requester ticket** itself: update its body to the new version. No new issue |
-        | Open **Module spec**, unclaimed, no children | That **Module spec**: update its body in place. If someone claimed it meanwhile, comment the change and mention them |
-        | Open **Module spec**, unclaimed, already sliced | A new unassigned Level 3 `contract-impl` under it |
-        | Open **Module spec**, claimed, PR not yet Ready | A new Level 3 `contract-impl` under it, assigned to its holder |
+        | Is the requester's own module | The **requester ticket**: update its body |
+        | Open **Module spec**, unclaimed, no children | That **Module spec**: update its body. If someone claimed it meanwhile, comment the change and mention them |
+        | Open **Module spec**, claimed or sliced, PR not yet Ready | A new Level 3 `contract-impl` under it, assigned to its holder, if any |
         | Open **Module spec**, PR is Ready | A new unassigned Level 2 `contract-impl`, blocked by that **Module spec** |
         | No open **Module spec** (merged, or outside this split) | A new unassigned Level 2 `contract-impl` |
 
-        Every new issue carries `contract-impl`, `ready-for-agent`, `module:<name>` and an [Agent Brief](AGENT-BRIEF.md). Every Level 2 one also blocks the open `composition` (mention its holder, if any). Never block a `[module-acceptance]` ticket on a Level 3 `contract-impl`: the tracker doc's **Same-PR rule** explains why, and the **Ready gate** already waits for it.
-
-        The **provider gate** is the Tier 2 issue whose closing means the new version is on the base branch: the new `contract-impl`, or the target **Module spec** when the change is delivered inside it (first two rows). Everything that waits for the change blocks on the provider gate, never on a slice ticket, which closes before its code is merged.
-     4. **Rewire the requester**, unless its own module delivers. Block the requester ticket on the provider gate. **Check for a cycle first**: if anything open in the target module already waits, directly or through other modules, for the requester's module, each PR would wait for the other to merge. In that case publish the `contract-impl` at Level 2 instead, assigned to the target module's holder if it has one, so that it merges on its own `feat/icr-<number>-<module>` branch ahead of both module PRs. Apply this check to every edge you add below, too.
-     5. Comment on the ICR which issue delivers the change, then close it. Closing it clears its own `blocked-by` edges.
-
-     **Expand-contract** for a breaking change with other consumers. `vN` here means every older version the **Contract record** still lists. All of its issues block the open `composition`:
-     - **Expand**: the provider issue from step 3 adds `v(N+1)` **beside** `vN` and keeps both working, so no merged consumer breaks.
-     - **Migrate**: for each other consumer, update an unclaimed, unsliced **Module spec** in place and block it on the provider gate. For every other consumer (or where that edge would form a cycle), publish a Level 2 `contract-impl` for that module, blocked by the provider gate and by that module's **Module spec** if it is still open.
-     - **Contract**: publish one Level 2 `contract-impl` for the provider that removes `vN`. Until a consumer's move is merged, its code on the base branch may still use `vN`, so block this issue on the provider gate and on:
-       - the requester's Tier 2 issue: the requester ticket itself, or its parent spec when the ticket is a slice. Skip it when that is the `composition`, which already waits for this issue;
-       - every migration, including each **Module spec** updated in place;
-       - every open **Module spec** that still consumes `vN`.
-
-       Its brief says to remove the `vN` entry from the **Contract record** right after claiming, before any code. No open consumer is built against `vN` by then, and its own review and **Ready gate** need to read the final contract.
+        Every new issue carries `contract-impl` (unless a step names another label), `ready-for-agent`, `module:<name>` and an [Agent Brief](AGENT-BRIEF.md). Every Level 2 one also blocks the open `composition` (mention its holder, if any).
+     3. **If the change is breaking, plan the removal of `vN`** (every older version still listed). The issue that removes it first deletes its entry from the **Contract record**, before any code. Say so in that issue.
+        - **One step**, when nothing outside the requester ticket's own unmerged PR consumes the contract: the provider issue replaces `vN`.
+        - **Expand-contract**, otherwise. **Expand**: the provider issue adds `v(N+1)` **beside** `vN` and keeps both working. **Migrate**: move every consumer module as step 4 says. **Contract**: a new Level 2 `contract-impl` for the provider removes `vN`. Block it on the provider issue, every issue that moves a consumer (including each **Module spec** updated in place), every open **Module spec** that still consumes `vN`, and the requester ticket (unless that is the `composition`, which already waits for this issue).
+     4. **Move the consumers.** An additive change leaves existing calls alone, unless one needs the addition.
+        - **New code** (not yet on the base branch) moves now, against a double of `v(N+1)`; the `composition` verifies the real integration. The requester does this in its ticket, any other module in the **Module spec** or Level 3 issue the table picks. **Exception**: statically typed code that imports the provider's entrypoint directly needs the new signature on the base branch to compile. Publish a Level 2 `seam-skeleton` that adds only that signature, beside any working `vN` and never in place of it. Put the entrypoint under `Allowed paths` in its brief, assign it to the provider module's holder, if any, and make it block the provider issue and every issue that moves new code.
+        - **Live calls** (already on the base branch, or where the table picks Level 2) stay on `vN` until the provider's code is on the base branch, or merging them would break it. Say so in the issues that move new code. Publish one Level 2 migration per consumer module, the requester's included, blocked by the provider issue and that module's open **Module spec**, if any. Never block that **Module spec** or the requester ticket on the provider instead: two modules that consume each other would deadlock.
+        - **Post-ship**, no `composition` would catch a missing provider, so new code waits too. Block the requester ticket on the provider issue (unless it is that issue); it then moves its module's live calls itself. Other consumer modules get the Level 2 migration.
+     5. Comment on the ICR which issues deliver the change and move the requester's live calls, and what the requester still waits for. Then close it, which clears its own `blocked-by` edges.
    - `ready-for-agent` (for `bug`, `enhancement`, or PR): post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)), and add the `module:<name>` label in a repo with more than one module.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
