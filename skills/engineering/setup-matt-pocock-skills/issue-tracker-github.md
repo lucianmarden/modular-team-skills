@@ -98,7 +98,7 @@ Then run `gh pr ready <pr>` and repeat checks 2, 3 and 5 once. If something was 
 - **Revive**: `gh pr reopen <pr>`, then `gh pr ready <pr> --undo`. Tier 1 children stay closed, because their commits are still on the branch.
 - **Discard**: remove every assignee from the spec and **all** its children, open and closed; `gh issue reopen` each Tier 1 child; then move the old branch aside so the canonical name is free: `git fetch origin && git push origin "refs/remotes/origin/<branch>:refs/heads/abandoned/<branch>" ":refs/heads/<branch>"`. Anyone with a local copy of the old branch must rename it too.
 
-**Global domain docs** (root `GLOSSARY.md` and `docs/adr/`, or a mapped context's own) never go on a single-module branch, unless the module is its whole context (`docs/agents/domain.md`). They may ride along in the feature's `seam-skeleton` PR. Otherwise, before writing them, check whether the base branch is protected. It is if either command prints `true`:
+**Global domain docs** (root `GLOSSARY.md` and `docs/adr/`, or a mapped context's own) never go on a `seam-skeleton` branch, nor on a single-module branch unless the module is its whole context (`docs/agents/domain.md`). Before writing them, check whether the base branch is protected. It is if either command prints `true`:
 
 ```bash
 gh api "repos/{owner}/{repo}/branches/$BASE" --jq .protected

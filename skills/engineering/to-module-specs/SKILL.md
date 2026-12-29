@@ -16,7 +16,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Fetch the **Feature spec** the user references (or synthesize from the current conversation if a **Feature spec** was just published). An optional module filter argument restricts emission to the named module(s).
 
-Run **Claim** on the **Feature spec** (tracker doc) before reading further, so two people never split it at once, and hard-stop if someone else holds it. **Release** it when publishing is done.
+Run **Claim** on the **Feature spec** (tracker doc) before reading further, so two people never split it at once, and hard-stop if someone else holds it. **Release** it on every exit: when publishing is done, and whenever you stop early (domain docs not on the base branch yet, a single-module spec, or a user who abandons the split).
 
 Query the **Issue tracker** for any existing `module-spec`, `seam-skeleton`, or `composition` child issues (or `.scratch/<feature-slug>/modules/<module>/spec.md` files) already attached to this **Feature spec**. Never publish a second issue for a module that has one, but always **reconcile the `composition`** in step 4, because a later phase adds modules it must wait for. Offer an in-place contract-version sync only if the user asks.
 
@@ -73,7 +73,7 @@ Ensure the modular labels exist first, including one `module:<name>` per module 
 
 ## Allowed paths
 
-Only the entrypoint files above, the manifests they need in order to compile, and root `GLOSSARY.md` / `docs/adr/` when this feature's shared terms land here. No business logic.
+Only the entrypoint files above and the manifests they need in order to compile. No business logic.
 
 ## Acceptance criteria
 
@@ -153,7 +153,7 @@ List every external module contract this module calls, at the latest version the
 
 ## Cross-Module Change Escalation
 
-Do not edit files outside **Owned scope** (beyond **Shared scope policy**). If any `Provided` or `Consumed` **Interface contract** needs to change, follow `module-isolation` to file an `interface-change` issue against the target module.
+Do not edit files outside **Owned scope** (beyond **Shared scope policy**). If any `Provided` or `Consumed` **Interface contract** needs to change, follow `module-isolation` to file an `interface-change` issue against the contract's provider.
 
 </module-spec-template>
 

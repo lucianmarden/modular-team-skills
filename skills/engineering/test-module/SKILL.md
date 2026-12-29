@@ -9,8 +9,6 @@ Independently verify that a module's implementation satisfies its functional des
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
-Always invoke this skill from a top-level session or top-level `/implement-spec` orchestrator, never from inside a nested implementer subagent.
-
 ## Modes
 
 Pick the mode that matches the target work item before doing anything else:

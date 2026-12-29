@@ -21,8 +21,11 @@ Size is irrelevant: a one-word fix and a rewrite face the same bar. Reactions an
 
 Each file in [`.out-of-scope/`](./.out-of-scope/) records one rejected concept and why. Read them before filing:
 
+- [`doc-landing-flow.md`](./.out-of-scope/doc-landing-flow.md)
 - [`frozen-misc-skills.md`](./.out-of-scope/frozen-misc-skills.md)
+- [`grilling-question-metadata.md`](./.out-of-scope/grilling-question-metadata.md)
 - [`harness-name-collisions.md`](./.out-of-scope/harness-name-collisions.md)
+- [`lazy-load-writing-for-agents.md`](./.out-of-scope/lazy-load-writing-for-agents.md)
 - [`mainstream-issue-trackers-only.md`](./.out-of-scope/mainstream-issue-trackers-only.md)
 - [`native-question-tool.md`](./.out-of-scope/native-question-tool.md)
 - [`new-skills.md`](./.out-of-scope/new-skills.md)

@@ -51,7 +51,7 @@ List every module touched or introduced by this spec. Dependencies must form a s
 | `<module-a>` | ... | `packages/module-a/**` | `packages/module-a/src/index.ts` | `<module-b>` (`C-01@v1`) |
 
 - **Shared scope policy:** rules for repo-wide files such as lockfiles or migrations (or `None`).
-- **Composition root:** designated host module or closing `Composition slice`.
+- **Composition root:** the wiring paths, and the host module that owns them, or `Composition slice` if none does. A multi-module spec always ends with a closing `Composition slice`, even when a host module owns the wiring. (`None` for a single-module spec.)
 
 ## Inter-Module Interface Contracts
 

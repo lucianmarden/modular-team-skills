@@ -9,11 +9,11 @@ The tool that hosts a repo's issues: GitHub Issues or a local `.scratch/` markdo
 _Avoid_: backlog manager, backlog backend, issue host
 
 **Issue**:
-A single tracked unit of work inside an **Issue tracker**: a bug, task, **Feature spec**, **Module spec**, **Interface change request**, or slice produced by `to-tickets`.
-_Avoid_: ticket (use only when quoting external systems that call them tickets, or for a **Decision ticket**, see below)
+A single tracked unit of work inside an **Issue tracker**: a bug, task, **Feature spec**, **Module spec**, **Interface change request**, or slice produced by `to-tickets`. An **Issue** that is one slice or task is also called a **ticket**.
+_Avoid_: ticket for a spec or an **Interface change request**
 
 **Decision ticket**:
-A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
+A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket" for short.
 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-agent`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
@@ -35,7 +35,7 @@ A versioned public agreement (such as `C-01@v1`) at a seam between a provider mo
 _Avoid_: API spec, internal API
 
 **Interface change request**:
-An **Issue** (labelled `interface-change`) targeting a provider or consumer module (attached at Level 2 under an open **Feature spec**) whenever an **Interface contract** must be added or amended, routing cross-module changes asynchronously instead of editing outside **Owned scope**.
+An **Issue** (labelled `interface-change`) targeting the module that provides the contract, whichever side asks for the change (attached at Level 2 under an open **Feature spec**) whenever an **Interface contract** must be added or amended, routing cross-module changes asynchronously instead of editing outside **Owned scope**.
 _Avoid_: cross-module patch, drive-by interface edit
 
 **Contract implementation issue**:
@@ -71,4 +71,5 @@ _Avoid_: lock, hard reservation
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
+- "ticket" was listed as a word to avoid while every skill used it. Resolved: a **ticket** is an **Issue** that is one slice or task; inside `wayfinder` it is short for **Decision ticket**.
 - "integration" was overloaded across `implement-spec`'s integration branch and cross-module wiring at the composition root. Resolved: cross-module wiring is a **Composition slice**; "integration" refers to the integration branch.

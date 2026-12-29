@@ -24,4 +24,4 @@ Assign every cross-module seam a stable identifier and version (`C-01@v1`, `C-02
 
 Independent modules verify their `Consumed` contracts against contract-faithful doubles inside their own **Owned scope**, which leaves concrete cross-module wiring (dependency injection, HTTP/CLI route registration, application startup, and real cross-module end-to-end tests) at the **composition root**.
 
-Always assign the composition root explicitly during partitioning: either to a designated host/app module blocked by its provider modules, or to a closing **Composition slice** (`composition`) that runs once all participating **Module specs** pass verification and close.
+Always assign the composition root explicitly during partitioning. A designated host/app module may own the wiring paths; otherwise the closing **Composition slice** (`composition`) does. Either way, a multi-module feature always ends with that slice, which runs the real cross-module end-to-end tests once every participating **Module spec** has closed. Owning the wiring does not make a host module wait for its providers: like every other module, it builds against doubles until then.

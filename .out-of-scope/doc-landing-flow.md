@@ -1,12 +1,16 @@
-# When docs land relative to code
+# Holding docs back until the code ships
 
-The skills don't decide when a `GLOSSARY.md` change or an ADR is committed relative to the code it describes. Requests to hold planned decisions back until the code lands, to give ADRs a proposed/accepted status with a promotion step, or to keep planned docs somewhere else until the work ships are out of scope.
+The skills write a `GLOSSARY.md` change or an ADR when the decision is made, and land it without waiting for the code it describes. These requests are out of scope:
+
+- holding planned decisions back until the code lands
+- giving ADRs a proposed/accepted status with a promotion step
+- keeping planning docs somewhere else until the work ships
 
 ## Why this is out of scope
 
-This is the user's flow to manage, and teams handle it very differently. Some want an ADR on main before any code, so the decision is agreed and visible while the work is built. Others commit it with the branch that builds it, and others keep planning docs out of the repo entirely. Glossaries raise the same question. A rule in the skills would suit one of these flows and break the rest.
+Developers who build modules in parallel read the shared glossary and ADRs from the base branch. A decision held back, or kept somewhere else, is one they cannot see while they build against it. That is why shared docs land first: the **Global domain docs** rule in the GitHub tracker doc says how, and `/to-module-specs` publishes nothing until they are on the base branch.
 
-The skills write the docs. Where they're committed, and when, is up to you: your branching strategy, your review process, or your own `CLAUDE.md` / `AGENTS.md` can set the rule for your repo.
+A status with a promotion step adds a second place to track whether work has shipped. The issue tracker already does that, and a status nobody promotes is wrong forever.
 
 ## Prior requests
 
