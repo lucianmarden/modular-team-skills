@@ -103,6 +103,8 @@ The blocked case is accepted as real, but the name is undecided (`blocked` versu
 | Sliced or in flight, PR still in Draft | A `contract-impl` sub-issue on the same branch |
 | PR in review, or already merged | A separate `contract-impl` issue with its own PR |
 
+If the provider module is delivered in several parts, the open part that provides the contract delivers the change. If that part is in review or already merged, the next open part does.
+
 A breaking change that other modules already consume rolls out in three steps: the provider serves both versions, each consumer moves to the new one, and a last issue removes the old version once every consumer, including the one that asked for the change, has merged its move. The Feature Spec cannot close until all of them have merged.
 
 While the Feature Spec is open, how a consumer moves depends on its code:

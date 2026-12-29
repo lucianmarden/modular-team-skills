@@ -63,6 +63,12 @@ Ask the user:
 
 Iterate until the user approves the breakdown.
 
+If the breakdown clearly will not fit one reviewable PR, say so and propose delivering the spec in **Parts** (tracker doc). When the user approves, do this before you publish any ticket:
+
+1. Publish the next part, unassigned: a copy of this spec with only the stories, criteria and `Provided` contracts that move. A slice that already has a ticket stays here. The new part is blocked by this spec, and it blocks everything this spec was blocking.
+2. Narrow this spec to what is left, and update the `<n>/<total>` titles and any `Part:` lines of all the module's parts.
+3. Go on with the tickets of this spec only. The next part gets its own `/to-tickets` run.
+
 ### 5. Publish the tickets to the configured tracker
 
 Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
@@ -72,7 +78,7 @@ Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
-Don't close or modify any parent issue.
+Don't close or modify any parent issue, except to narrow it for **Parts** in step 4.
 
 <local-ticket-template>
 

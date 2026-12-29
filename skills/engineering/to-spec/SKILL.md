@@ -14,15 +14,15 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the module partition, any inter-module **Interface contracts** (`C-01@v1`, ...), and the seams at which you're going to test the feature. Prefer keeping cohesive work inside a single deep module; existing seams should be preferred to new ones, at the highest point possible. When multiple modules participate, verify that their **Owned scope** root globs are disjoint, dependencies form a strict DAG, and composition-root wiring is explicitly accounted for.
 
-Check with the user that the module partition, interface contracts, and test seams match their expectations.
+Check with the user that the module partition, interface contracts, and test seams match their expectations. If the spec has a single module and clearly will not fit one reviewable PR, also propose how to split it into **Parts** (tracker doc).
 
 3. Write the spec using the template below, then publish it to the project issue tracker as a **top-level root delivery issue** (if synthesized from a `wayfinder:map` issue `#<map>`, do **not** attach `--parent <map>` so the map's sub-issue list stays pure to `wayfinder:*` decision tickets; instead, record `Derived from #<map>` at the top of the spec body, post a comment linking the new spec on `#<map>`, and ask the user whether to close `#<map>` now or keep `#<map>` open to derive additional phased specs):
-   - **Single-module spec** (only one module in `Module Partition & Ownership`): apply the `ready-for-agent` triage label (unassigned for agile pull), plus `module:<name>` in a repo with more than one module (locally: `Kind: spec`), and tell the user they can proceed to `/to-tickets` or `/implement`.
+   - **Single-module spec** (only one module in `Module Partition & Ownership`): apply the `ready-for-agent` triage label (unassigned for agile pull), plus `module:<name>` in a repo with more than one module (locally: `Kind: spec`), and tell the user they can proceed to `/to-tickets` or `/implement`. If the user approved **Parts**, publish one such spec per part, in order. Each says what the other parts deliver under `Out of Scope`.
    - **Multi-module Feature Spec** (more than one module in `Module Partition & Ownership`): apply the `feature-spec` structural label (locally: `Kind: feature-spec`) and do **not** apply `ready-for-agent` (so agents never grab the multi-module parent directly). Tell the user to run `/to-module-specs` next to publish independent, unassigned **Module specs** into the agile pull pool.
 
 If the source was any other issue or a PR, also record `Derived from #<source>` at the top of the spec body. Once the spec is published:
 
-- **Issue**: make the spec block every issue that the source was blocking, comment on the source that the spec replaces it, with a link, then close it. Do not wait for a merge: the spec tracks the work now.
+- **Issue**: make the spec (with **Parts**, the last one) block every issue that the source was blocking, comment on the source that the spec replaces it, with a link, then close it. Do not wait for a merge: the spec tracks the work now.
 - **PR**: comment a link to the spec, and ask the user whether to close the PR. Never close it unasked.
 
 <spec-template>

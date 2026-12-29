@@ -13,7 +13,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Pick the mode that matches the target work item before doing anything else:
 
-- **`module` mode (default)**: used when the target is an unsplit **Module spec** (or single-module spec) or a closing `[module-acceptance]` ticket. Verifies the **entire** **Module spec** and every `Provided` and `Consumed` **Interface contract** (`C-xx@vN`, read from the authoritative parent **Feature spec**).
+- **`module` mode (default)**: used when the target is an unsplit **Module spec** (or single-module spec) or a closing `[module-acceptance]` ticket. Verifies the **entire** **Module spec** and every `Provided` and `Consumed` **Interface contract** (`C-xx@vN`, read from the authoritative parent **Feature spec**). When the spec is one of several **parts** of its module, that means what this part lists, not what a later part delivers. The acceptance tests of earlier parts stay in the suite and must keep passing.
 - **`ticket` mode**: used only when explicitly invoked on a partial slice ticket while sibling slices of the same **Module spec** remain open. Verifies **only** that ticket's acceptance criteria, the `Contracts touched` it declares, and existing test suite green status. Do not write tests for unbuilt sibling tickets.
 
 ## Process

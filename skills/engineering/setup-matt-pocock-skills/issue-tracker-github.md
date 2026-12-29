@@ -54,6 +54,12 @@ This section is the single source of truth for branches, tiers and closing. Skil
 - **Same-PR rule**: never add a `blocked-by` edge from an issue to a Tier 2 issue delivered by the **same PR**. The blocker would close only on a merge that itself waits for the blocked issue. Order work inside one module by checking what has **landed**, as the **Ready gate** does.
 - Issues that deliver no code (`wayfinder` decision tickets, resolved ICRs, `wontfix` rejections, an issue that a spec replaced) close directly with `gh issue close`.
 
+**Parts**: one spec is one branch and one PR. If a module's work clearly does not fit one reviewable PR, publish several specs for that module and deliver them in sequence. Splitting into parts is for size; splitting into modules is for design. The default is one part.
+
+- A part is an ordinary spec: same module, **Owned scope**, parent and labels. Its title shows the order, as in `[module-spec][billing] 1/2: <summary>`, and every part after the first is `blocked-by` the previous one.
+- Split by vertical behaviour, not by layer. Each part leaves the base branch working and can be reviewed alone. It lists only the user stories and `Provided` contract versions that it delivers.
+- An earlier part never waits for a later one, directly or through another issue.
+
 **Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"`. Never commit code directly to it; the only exception is documentation landing under **Global domain docs** below. Compare against the **base ref** `origin/$BASE`, after `git fetch origin`; the local `$BASE` may be stale. GitHub acts on `Closes #<n>` only when a PR merges into the **default branch**, and only while the repo's auto-close setting is on. Otherwise close Tier 2 issues by hand after `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'` prints `true`.
 
 **Open PR lookup**: `gh issue view --json closedByPullRequestsReferences` returns no PR state, so query it directly:
@@ -103,7 +109,7 @@ Go by what it prints. Without `--json`, the exit code is 0 for a cancelled check
 2. The issue being delivered has 0 open blockers.
 3. For a spec: every open sub-issue except `[module-acceptance]` is a Tier 2 child that has **landed**.
 4. Every contract version the code was built against is still listed in its **Contract record**.
-5. For a `composition`: every module in the partition table has a closed `module-spec`, the `composition` is the only open sub-issue of the `feature-spec`, and it wires the latest listed version of every contract.
+5. For a `composition`: every module in the partition table has a `module-spec`, all of its parts are closed, the `composition` is the only open sub-issue of the `feature-spec`, and it wires the latest listed version of every contract.
 6. The **CI check** passes. Fix a failure caused inside **Owned scope**, push, and run the gate again, once. With no PR yet, because the plan has no drafts, skip this check here.
 
 Then run `gh pr ready <pr>` and repeat checks 2, 3 and 5 once. If something was attached in between, run `gh pr ready <pr> --undo` and handle it. Then close the `[module-acceptance]` ticket. Last, wait a minute and repeat check 6, because some checks run only on a Ready PR. If it fails now, go on with **PR follow-up**.
@@ -201,7 +207,7 @@ Exactly `$ME`: you hold the lease. Nothing: it is free. Anything else: someone e
 
 **Claim**: the session's first write, before exploring or editing code.
 
-1. **Pre-claim check.** Hard-stop with the reason if the issue is not `OPEN`, the **Holder check** prints another login, or the issue you are about to build has open blockers (name them). Planning (`/grill-with-docs`, `/to-tickets`) may go ahead while blocked.
+1. **Pre-claim check.** Hard-stop with the reason if the issue is not `OPEN`, the **Holder check** prints another login, or the issue you are about to build, or its spec, has open blockers (name them). Planning (`/grill-with-docs`, `/to-tickets`) may go ahead while blocked.
    - **It prints `$ME`, but this session did not claim it**: the lease cannot tell two sessions of one account apart. Check `git worktree list` for the branch in another worktree, then ask the user once whether another session is still on it. If so, stop. Don't ask if the user said to resume or continue, or an orchestrator dispatched you under its claim.
 2. **Write**, unless `<n>` is already assigned to you: `gh issue edit <n> --add-assignee "@me"`.
 3. **Holder check again.** Unless it prints exactly `$ME`, undo step 2 if it wrote (`--remove-assignee "@me"`), stop, and tell the user. If two people collide, both may back off; one simply tries again.

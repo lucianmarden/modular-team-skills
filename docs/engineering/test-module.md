@@ -32,6 +32,10 @@ The verifier runs in two gated stages so implementation details cannot bias what
 
 When [to-tickets](https://aihero.dev/skills-to-tickets) splits a Module Spec into four vertical slices, ticket `01` deliberately leaves slices `02` through `04` unbuilt. Testing the whole Module Spec on ticket `01` would fail on those unbuilt slices and push the agent to implement sibling tickets out of turn. Instead, `to-tickets` appends a final `[module-acceptance]` ticket blocked by every slice, and `module` mode runs there once the module is complete.
 
+**The module is delivered in several parts. What gets verified?**
+
+Each part is verified against the stories and contracts in its own Module Spec. The acceptance tests of earlier parts stay in the suite, so they still guard what has already shipped.
+
 **What happens if I run `/test-module` standalone and it finds failing cases?**
 
 It never weakens a spec-derived assertion, and in standalone runs it never commits failing red tests onto a shared branch. Each failure is classified as a module implementation defect (reported with a repro or filed as a module bug), a cross-module contract gap (routed to an `interface-change` issue), or a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) ambiguity escalated back to you.

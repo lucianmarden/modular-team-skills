@@ -26,8 +26,12 @@ _Avoid_: master spec, global spec, epic spec
 A self-contained child **Issue** of a **Feature spec** (labelled `module-spec`) scoped to a single module: its **Owned scope**, shared scope policy, referenced **Interface contract** versions, and module acceptance criteria, published unassigned to the agile pull pool.
 _Avoid_: sub-spec, component spec, service spec
 
+**Part**:
+One of several **Module specs** (or single-module specs) for the same module, each blocked by the previous one, used when the module's work does not fit one reviewable pull request. Parts split by size; modules split by design.
+_Avoid_: sub-module, nested spec, phase
+
 **Owned scope**:
-The disjoint module root glob (such as `packages/billing/**`) that a single **Module spec** grants write permission over during implementation and module verification.
+The disjoint module root glob (such as `packages/billing/**`) that a **Module spec** grants write permission over during implementation and module verification.
 _Avoid_: module boundary, file whitelist
 
 **Interface contract**:
@@ -51,7 +55,7 @@ The mandatory unassigned closing **Issue** (labelled `composition`) of a multi-m
 _Avoid_: integration ticket, glue ticket
 
 **Module integration branch**:
-The single feature branch (`feat/mod-<module-spec-id>-<module>`) and accompanying pull request dedicated to one **Module spec**, onto which all child slice **Issues** (and any in-flight `contract-impl` **Issues**) of that module land sequentially (via `implement`) or concurrently (via `implement-spec`) before merging into the base branch to close the **Module spec**.
+The single feature branch (`feat/mod-<module-spec-id>-<module>`) and accompanying pull request dedicated to one **Module spec**, onto which all child slice **Issues** (and any in-flight `contract-impl` **Issues**) of that spec land sequentially (via `implement`) or concurrently (via `implement-spec`) before merging into the base branch to close the **Module spec**.
 _Avoid_: per-ticket PR chain, shared multi-module dev branch
 
 **Claim**:
@@ -63,8 +67,8 @@ _Avoid_: lock, hard reservation
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries at most one **Triage role** at a time and may hold an active **Claim**
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-- A **Feature spec** owns versioned **Interface contracts**, an optional **Seam skeleton** **Issue**, one **Module spec** per participating module, any Level 2 **Interface change request** and standalone **Contract implementation issue** **Issues**, and one mandatory closing **Composition slice** **Issue**
-- Each **Module spec** defines one disjoint **Owned scope** and may be split into module-scoped child **Issues** (plus any in-flight Level 3 **Contract implementation issue** **Issues**) ending in a module-acceptance **Issue**
+- A **Feature spec** owns versioned **Interface contracts**, an optional **Seam skeleton** **Issue**, one **Module spec** per participating module (or several **Parts**), any Level 2 **Interface change request** and standalone **Contract implementation issue** **Issues**, and one mandatory closing **Composition slice** **Issue**
+- Each **Module spec** has one **Owned scope**, shared only with the other **Parts** of its module, and may be split into module-scoped child **Issues** (plus any in-flight Level 3 **Contract implementation issue** **Issues**) ending in a module-acceptance **Issue**
 - An **Interface change request** proposes a new version of an **Interface contract** and, once approved in triage, is delivered by the requester's own ticket, by an unclaimed unsplit **Module spec** updated in place, or by a **Contract implementation issue** scoped to the target module
 
 ## Flagged ambiguities

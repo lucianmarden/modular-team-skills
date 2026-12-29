@@ -59,6 +59,9 @@ Where even the batches can't stay green alone, they share an integration branch 
 **It produced twelve tickets for a three-line change.**
 Over-decomposition is the most reported problem with this skill, and many users see it. The [model](https://www.aihero.dev/ai-coding-dictionary/model) defaults to atomic units and loses the grouping that would make them meaningful. The quiz step is where you fix this. Ask it to merge tickets, and it will. There is also a lower limit. If the whole change fits in one context window, you don't need this skill at all. Go straight to [implement](https://aihero.dev/skills-implement).
 
+**The breakdown shows that the spec is too large for one pull request. Now what?**
+`to-tickets` proposes to deliver the spec in **parts**. When you approve, it moves the rest of the work to a new spec for the same module, which waits for this one to merge, and publishes tickets only for the first part. Run `/to-tickets` again for the next part later. Slices that already have a ticket stay in the current spec.
+
 **The tickets came out one per layer: all the schema in one, all the API in another.**
 This is the failure the vertical-slice rule is written against, and the skill still produces it sometimes. Catch it at the quiz step by asking one question per ticket: what can I demo when this is done? A ticket with no answer is a horizontal slice. Some people add a "demo path" line to each ticket for this reason, and report that it pushes the model toward vertical slices.
 

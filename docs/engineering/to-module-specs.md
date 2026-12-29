@@ -26,7 +26,7 @@ Before publishing anything, `to-module-specs` checks four invariants: disjoint o
 When statically typed modules import newly introduced public entrypoints directly, `to-module-specs` proposes three tiers in the unassigned pull pool:
 
 - **`seam-skeleton` (optional prerequisite)**: lands public entrypoint types and unimplemented signature stubs on the base branch so every parallel module branch compiles cleanly. If a contract changes later, [triage](https://aihero.dev/skills-triage) can add another one for the new signature.
-- **`module-spec` (one per module, parallel)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
+- **`module-spec` (one per module, parallel; a very large module gets several in sequence)**: unblocked as soon as any `seam-skeleton` closes; free developers pull and claim modules independently.
 - **`composition` (mandatory closing slice)**: blocked by every participating `module-spec` (plus any Level 2 `interface-change` or standalone `contract-impl` spawned under the Feature Spec); once each module PR merges into `main` to close its `module-spec`, any available developer pulls the composition slice to wire concrete modules together (or run cross-module E2E verification) and close the Feature Spec on merge.
 
 ## Common questions
@@ -34,6 +34,12 @@ When statically typed modules import newly introduced public entrypoints directl
 **Can I publish only some of the modules now?**
 
 Yes, pass the module names. The `composition` slice is created, but it does not get `ready-for-agent` until every module in the partition table has a Module Spec. Each later run adds the missing `blocked-by` edges, so the Feature Spec cannot close while a module is still unpublished.
+
+**What if one module is too large for a single pull request?**
+
+It gets several Module Specs, called **parts**, with titles such as `[module-spec][billing] 1/2: ...`. All parts have the same owned scope, and each one waits for the previous one to merge. Each part is one branch and one reviewable PR that leaves the base branch working. `to-module-specs` proposes parts only when one PR is clearly not enough, and you confirm them with the rest of the breakdown.
+
+Parts are for size, and modules are for design. Don't add a module and a contract only to get a smaller PR. When part 1 has merged, any developer can claim part 2. Other modules never wait for a part, and the `composition` slice waits for all of them.
 
 **Why aren't consumer Module Specs blocked by provider Module Specs?**
 
@@ -45,9 +51,9 @@ Modifying or stripping labels on parent issues breaks tracker hygiene and pushes
 
 ## It's working if
 
-- Every emitted Module Spec names a root glob that overlaps zero sibling Module Specs.
-- Issues land unassigned in the pull pool, with `blocked-by` edges pointing from Module Specs to an optional `seam-skeleton`, and from the mandatory `composition` slice to every Module Spec (plus any Level 2 `interface-change` or `contract-impl` issues added later).
-- Re-running `/to-module-specs` on the same Feature Spec skips modules that already have a `module-spec` child issue.
+- Every emitted Module Spec names a root glob that overlaps no other module's Module Spec.
+- Issues land unassigned in the pull pool, with `blocked-by` edges pointing from Module Specs to an optional `seam-skeleton`, from each part to the previous one, and from the mandatory `composition` slice to every Module Spec (plus any Level 2 `interface-change` or `contract-impl` issues added later).
+- Re-running `/to-module-specs` on the same Feature Spec skips modules that already have a `module-spec` child issue, open or closed, and adds only parts that are missing.
 - A developer opening only their pulled Module Spec has the owned scope, shared scope policy, and provided/consumed contract signatures needed to start in a fresh [session](https://www.aihero.dev/ai-coding-dictionary/session).
 
 ## Where it fits
