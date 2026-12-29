@@ -103,11 +103,11 @@ When the installer asks which skills to take, include `setup-matt-pocock-skills`
 
 ### 2. Run `/setup-matt-pocock-skills`
 
-In your agent, run it once per repo. It will:
+In your agent, run it once per repo, and again after updating the skills (a re-run keeps your settings and edits). It will:
 
 - Configure your issue tracker and agile claiming primitives (GitHub, local files, or a custom tracker you describe)
 - Ensure modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`), wayfinding labels and triage labels exist
-- Record your domain glossary and ADR layout (re-run `/setup-matt-pocock-skills` after major skill updates so `docs/agents/issue-tracker.md` and `docs/agents/domain.md` pick up new PR and domain-tier conventions)
+- Record your domain glossary and ADR layout
 
 ## Reference
 
@@ -123,7 +123,7 @@ Skills for daily code work across modular agile teams.
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that sharpens a feature plan or Module Spec, settles deep module seams and interface contracts, and updates global or module-scoped `GLOSSARY.md` and ADRs inline.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move bugs, enhancements, and cross-module interface change requests (`interface-change`) through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, claiming primitives, modular labels, triage labels, domain doc layout). Run once per repo.
+- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, claiming primitives, modular labels, triage labels, domain doc layout). Run once per repo, and again after updating the skills.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation or a cleared wayfinder map into a spec with user stories, module partition, and versioned inter-module interface contracts.
 - **[to-module-specs](./skills/engineering/to-module-specs/SKILL.md)**: Split a multi-module Feature Spec into self-contained, unassigned Module Specs, a closing composition slice, and an optional seam-skeleton issue for agile pull-based team development.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break a single-module spec or Module Spec into module-scoped tracer-bullet tickets plus a closing module-acceptance ticket, each declaring its blocking edges.

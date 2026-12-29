@@ -98,4 +98,4 @@ Off the main flow entirely.
 
 ## Precondition
 
-**`/setup-matt-pocock-skills`**: run once per repo before your first engineering flow to configure the issue tracker, claiming primitives, modular workflow labels, triage labels, and domain doc layout.
+**`/setup-matt-pocock-skills`**: run once per repo before your first engineering flow, and again after updating the skills, to configure the issue tracker, claiming primitives, modular workflow labels, triage labels, and domain doc layout.
