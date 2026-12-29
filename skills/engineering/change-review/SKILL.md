@@ -28,7 +28,7 @@ Before going further, confirm the ref or PR resolves and the diff is non-empty. 
 
 Look for the originating spec, in this order:
 
-1. Issue references in the PR body or commit messages (`Closes #45`, `#123`, etc.), fetched via the workflow in the tracker doc. When an issue is a child ticket of a **Module spec** (or **Feature spec**), also fetch its parent **Module spec** and parent **Feature spec** so **Owned scope**, **Shared scope policy**, and authoritative `C-xx@vN` **Interface contracts** are available in full.
+1. Issue references in the PR body or commit messages (`Closes #45`, `#123`, etc.), fetched via the workflow in the tracker doc. When an issue is a child ticket of a **Module spec** (or **Feature spec**), also fetch its parent **Module spec** and parent **Feature spec** so **Owned scope**, **Shared scope policy**, and authoritative `C-xx@vN` **Interface contracts** are available in full. If the issue has a `Contract record:` line, fetch that issue too: the versions it lists replace the **Feature spec**'s.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name, module, or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
@@ -74,7 +74,7 @@ Issue all three sub-agent calls together, each started with a fresh context wind
 **Spec sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
-- The fetched contents (or paths) of the ticket, enclosing **Module spec**, and any authoritative `C-xx@vN` **Interface contracts** from the parent **Feature spec**.
+- The fetched contents (or paths) of the ticket, enclosing **Module spec**, and any authoritative `C-xx@vN` **Interface contracts** from their **Contract record** (the parent **Feature spec**, or the issue named on a `Contract record:` line).
 - The brief: "Report: (a) requirements or acceptance criteria the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep, including implementing unscheduled sibling tickets); (c) requirements that look implemented but where the implementation looks wrong; and (d) any mismatch between the module's public entrypoint implementation/boundary doubles and the declared `Provided` or `Consumed` Interface Contracts (`C-xx@vN`: signatures, invariants, or declared error modes), or any cross-module import bypassing a peer module's public entrypoint. Quote the spec or contract line for each finding, and give the file and line in the code that shows it."
 
 **Correctness sub-agent prompt** should include:

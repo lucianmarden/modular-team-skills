@@ -22,7 +22,7 @@ Pick the mode that matches the target work item before doing anything else:
 
 ### 1. Gather authoritative contract truth
 
-Fetch the target **Module spec** (walking up from the ticket's parent if needed) and the parent **Feature spec** (if one exists) to resolve the latest approved contract versions (`C-xx@vN`). Identify:
+Fetch the target **Module spec** (walking up from the ticket's parent if needed) and the parent **Feature spec** (if one exists) to resolve the contract versions (`C-xx@vN`) this module is built against: the ones its **Module spec** names, plus any newer version its tickets, `contract-impl` children or approved ICRs brought in. A newer version in the **Feature spec** alone does not apply to this module yet. Identify:
 
 - `Target module`, `Owned scope`, `Shared scope policy`, and `Public interface entrypoint`
 - Scoped user stories and acceptance criteria (all of them in `module` mode; current ticket only in `ticket` mode)

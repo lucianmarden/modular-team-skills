@@ -43,7 +43,7 @@ Explain concretely why `<requester-module>` cannot satisfy its specification pur
 
 ## Proposed Target Module Acceptance Criteria
 
-- [ ] Bump `<C-xx>` to `v(N+1)` in the parent Feature Spec upon triage approval
+- [ ] Bump `<C-xx>` to `v(N+1)` in its Contract record upon triage approval
 - [ ] Update `<target-module>` public entrypoint (`<entrypoint-path>`) to satisfy `<C-xx@v(N+1)>`
 - [ ] Verify `<target-module>` contract tests pass at the public entrypoint
 ```
@@ -79,6 +79,6 @@ Explain why `<requester-module>` cannot resolve this inside its Owned scope.
 
 ## Target Module Acceptance Criteria
 
-- [ ] Update `<C-xx>` to `v(N+1)` in `.scratch/<feature-slug>/spec.md`
+- [ ] Update `<C-xx>` to `v(N+1)` in its Contract record
 - [ ] Implement `<C-xx@v(N+1)>` inside `<target-module>` Owned scope and pass contract tests
 ```

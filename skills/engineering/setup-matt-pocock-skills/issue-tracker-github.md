@@ -75,13 +75,15 @@ If the repo's plan has no draft PRs, push the branch without a PR and open the P
 
 **Closing keywords**: GitHub ignores every number after the first in `Closes #10, #11`. Write one `Closes #<n>` line per Tier 2 issue. Only the `composition` PR closes a `feature-spec`.
 
+**Contract record**: the one place that lists a contract's supported versions. It is the `feature-spec`, unless the issue has a `Contract record: #<n>` line (post-ship work, written by `/triage`). Then it is the `## Supported contract versions` section of that issue, which is still read and edited after the issue closes. A listed version is supported, even when a newer one is listed beside it.
+
 **Ready gate**: run every check before `gh pr ready <pr>`. If one fails, leave the PR in Draft and report which.
 
 1. The **Holder check** prints `$ME`.
 2. The issue being delivered has 0 open blockers.
 3. For a spec: every open sub-issue except `[module-acceptance]` is a Tier 2 child that has **landed**.
-4. The contract versions the code was built against are the current versions in the `feature-spec`.
-5. For a `composition`: every module in the partition table has a closed `module-spec`, and the `composition` is the only open sub-issue of the `feature-spec`.
+4. Every contract version the code was built against is still listed in its **Contract record**.
+5. For a `composition`: every module in the partition table has a closed `module-spec`, the `composition` is the only open sub-issue of the `feature-spec`, and it wires the latest listed version of every contract.
 
 Then run `gh pr ready <pr>` and repeat checks 2, 3 and 5 once. If something was attached in between, run `gh pr ready <pr> --undo` and handle it. Close the `[module-acceptance]` ticket last.
 

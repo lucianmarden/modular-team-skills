@@ -19,7 +19,7 @@ Before writing production code or tests, identify from the **Module spec**, tick
 - **Owned scope**: the module root glob where edits are permitted (for example, `packages/billing/**` or `src/orders/**`).
 - **Public interface entrypoint**: the module's sole external surface (for example, `packages/billing/src/index.ts`).
 - **Shared scope policy**: explicit rules for repo-wide paths outside any single module (such as lockfiles recalculated strictly from this module's manifest, or module-prefixed migrations). Any shared path not permitted by the policy is off-limits.
-- **Contract versions**: every `Provided` and `Consumed` **Interface contract** version (`C-xx@vN`), resolved against the parent **Feature spec** as the single source of truth.
+- **Contract versions**: every `Provided` and `Consumed` **Interface contract** version (`C-xx@vN`), resolved against its **Contract record** (tracker doc) as the single source of truth: the parent **Feature spec**, or the issue named on a `Contract record:` line.
 
 **Prerequisite seam-skeleton exemption:** An issue carrying the `seam-skeleton` label exists solely to land public entrypoint type definitions and unimplemented signature stubs on the base branch before parallel module branches split. A `seam-skeleton` issue may touch multiple modules' public entrypoints, and must contain zero business logic.
 
@@ -67,7 +67,7 @@ Follow this exact sequence:
 
 Closing an ICR issue does **not** by itself mean new code exists on the base branch:
 
-- **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the parent **Feature spec** and records on the ICR which issue delivers it.
+- **When `/triage` approves an ICR**, it bumps the contract version (`C-xx@v(N+1)`) in the **Contract record** and records on the ICR which issue delivers it.
   - **Another module delivers it**: your ticket is now blocked by that module's issue, which closes when its code reaches the base branch. Once unblocked, merge the latest base ref into your branch and update your contract double to `C-xx@v(N+1)`.
   - **Your own module delivers it** (a provider-side change): your ticket is unblocked and now includes the new contract version. Implement it there.
 - **When `/triage` rejects an ICR (`wontfix`)**, it removes the blocker edge and posts the rejection rationale. Always read the closed ICR's resolution comment before resuming: on `wontfix`, implement within the existing contract inside **Owned scope** or escalate to the user; never code against a rejected proposal.

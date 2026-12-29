@@ -99,6 +99,8 @@ Never edit a module's internals from this issue. File a `bug` or `interface-chan
 
 ## Contracts wired
 
+Wire the latest version the Feature Spec lists, even if it is newer than the one below.
+
 - `C-xx@vN`: `<provider>` -> `<consumer>`
 
 ## Acceptance criteria
@@ -133,7 +135,7 @@ List every contract version from the parent Feature Spec that this module expose
 
 ## Consumed Interface Contracts
 
-List every external module contract version this module calls (or `None`):
+List every external module contract this module calls, at the latest version the parent Feature Spec lists (or `None`):
 
 - **`C-yy@v1` from `<provider-module>` (`<provider-public-entrypoint>`)**: signatures, invariants, and error modes. Test against contract-faithful boundary doubles inside Owned scope; never import `<provider-module>` internal files.
 

@@ -33,7 +33,7 @@ Because every file you touch sits inside your own owned scope, a path-only check
 
 **What happens right after an Interface Change Request is approved or rejected?**
 
-Approval does not magically update the base branch. Triage bumps the contract version on the Feature Spec and updates the target module (or your own [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), when the contract is one your module provides). If another module delivers the change, your ticket stays blocked until that code merges into the base branch; then you merge the base branch into yours and continue. If triage closes the request as `wontfix`, it removes the blocker edge and explains why, and `module-isolation` checks that resolution comment before resuming so a rejected request is never misread as a completed change.
+Approval does not magically update the base branch. Triage bumps the contract version on the Feature Spec (or, when that has already closed, on the `interface-change` issue itself) and updates the target module (or your own [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), when the contract is one your module provides). If another module delivers the change, your ticket stays blocked until that code merges into the base branch; then you merge the base branch into yours and continue. If triage closes the request as `wontfix`, it removes the blocker edge and explains why, and `module-isolation` checks that resolution comment before resuming so a rejected request is never misread as a completed change.
 
 ## It's working if
 
