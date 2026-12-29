@@ -54,7 +54,7 @@ This section is the single source of truth for branches, tiers and closing. Skil
 - **Same-PR rule**: never add a `blocked-by` edge from an issue to a Tier 2 issue delivered by the **same PR**. The blocker would close only on a merge that itself waits for the blocked issue. Order work inside one module by checking what has **landed**, as the **Ready gate** does.
 - Non-code issues (`wayfinder` decision tickets, resolved ICRs, `wontfix` rejections) close directly with `gh issue close`.
 
-**Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"`. Never commit directly to it. Compare against the **base ref** `origin/$BASE`, after `git fetch origin`; the local `$BASE` may be stale. GitHub acts on `Closes #<n>` only when a PR merges into the **default branch**, and only while the repo's auto-close setting is on. Otherwise close Tier 2 issues by hand after `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'` prints `true`.
+**Base branch**: `BASE="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)"`. Never commit code directly to it; the only exception is documentation landing under **Global domain docs** below. Compare against the **base ref** `origin/$BASE`, after `git fetch origin`; the local `$BASE` may be stale. GitHub acts on `Closes #<n>` only when a PR merges into the **default branch**, and only while the repo's auto-close setting is on. Otherwise close Tier 2 issues by hand after `gh pr view <pr> --json mergedAt --jq '.mergedAt != null'` prints `true`.
 
 **Open PR lookup**: `gh issue view --json closedByPullRequestsReferences` returns no PR state, so query it directly:
 
@@ -90,7 +90,15 @@ Then run `gh pr ready <pr>` and repeat checks 2, 3 and 5 once. If something was 
 - **Revive**: `gh pr reopen <pr>`, then `gh pr ready <pr> --undo`. Tier 1 children stay closed, because their commits are still on the branch.
 - **Discard**: remove every assignee from the spec and **all** its children, open and closed; `gh issue reopen` each Tier 1 child; then move the old branch aside so the canonical name is free: `git fetch origin && git push origin "refs/remotes/origin/<branch>:refs/heads/abandoned/<branch>" ":refs/heads/<branch>"`. Anyone with a local copy of the old branch must rename it too.
 
-**Global domain docs** (root `GLOSSARY.md` / root `docs/adr/`, outside a `seam-skeleton`) land through a small docs PR from `docs/<slug>-domain`.
+**Global domain docs** (root `GLOSSARY.md` and `docs/adr/`, or a mapped context's own) never go on a single-module branch. They may ride along in the feature's `seam-skeleton` PR. Otherwise, before writing them, check whether the base branch is protected. It is if either command prints `true`:
+
+```bash
+gh api "repos/{owner}/{repo}/branches/$BASE" --jq .protected
+gh api "repos/{owner}/{repo}/rules/branches/$BASE" --jq 'any(.[]; .type == "pull_request" or .type == "required_status_checks")'
+```
+
+- **Protected, or a command failed**: work on a `docs/<slug>-domain` branch and open a small docs PR.
+- **Not protected**: no branch or PR is needed. Update the local `$BASE` from `origin/$BASE`, commit only the domain docs there, and ask the user before pushing: teammates read the glossary from the base branch, so the push publishes it to them.
 
 ## Claiming
 

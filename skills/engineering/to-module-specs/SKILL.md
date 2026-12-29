@@ -20,7 +20,7 @@ Run **Claim** on the **Feature spec** (tracker doc) before reading further, so t
 
 Query the **Issue tracker** for any existing `module-spec`, `seam-skeleton`, or `composition` child issues (or `.scratch/<feature-slug>/modules/<module>/spec.md` files) already attached to this **Feature spec**. Never publish a second issue for a module that has one, but always **reconcile the `composition`** in step 4, because a later phase adds modules it must wait for. Offer an in-place contract-version sync only if the user asks.
 
-If a `docs/<slug>-domain` PR for this feature is still open, tell the user to merge it first: developers read the shared glossary from the base branch.
+If this feature's global domain docs have not reached the base branch yet (a `docs/<slug>-domain` PR is still open, or commits on the local base branch are not pushed), tell the user to merge or push them first: developers read the shared glossary from the base branch.
 
 If the **Feature spec** touches only a single module, stop and tell the user no split is needed: they can run `/to-tickets` or `/implement` directly against that single-module spec.
 

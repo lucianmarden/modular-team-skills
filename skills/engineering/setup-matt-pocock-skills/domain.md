@@ -6,7 +6,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 Domain documentation has two tiers: a **global tier** for cross-module vocabulary and seam contracts, and an optional **module tier** hidden inside each module's `Owned scope`.
 
-- **Global tier (`/GLOSSARY.md` and `/docs/adr/`)**: always read `/GLOSSARY.md` at the repo root (or the relevant context's glossary via `/GLOSSARY-MAP.md` in multi-context repos) plus root `docs/adr/` files touching the area. Global docs define external capabilities, module boundaries, and inter-module interface contract terms, never internal module implementation mechanics. When editing global docs on a PR-backed repo, land them via a dedicated `docs/<slug>-domain` PR (or alongside `seam-skeleton`), never on a single-module PR.
+- **Global tier (`/GLOSSARY.md` and `/docs/adr/`)**: always read `/GLOSSARY.md` at the repo root (or the relevant context's glossary via `/GLOSSARY-MAP.md` in multi-context repos) plus root `docs/adr/` files touching the area. Global docs define external capabilities, module boundaries, and inter-module interface contract terms, never internal module implementation mechanics. Never edit global docs on a single-module branch. On GitHub, land them as **Global domain docs** in `docs/agents/issue-tracker.md` describes.
 - **Module tier (`<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/`)**. Two special cases: when a `GLOSSARY-MAP.md` context root is also a single module's root, the module tier is `<module-root>/docs/internal/GLOSSARY.md` and `<module-root>/docs/internal/adr/`, because the context's own `GLOSSARY.md` and `docs/adr/` are seam docs; when one module is the whole repo, there is no module tier and the root docs are in scope.
   - When working **inside one module's `Owned scope`** (`<module-root>/**`), also read its module-tier docs if they exist, and write any new module-internal terms or internal ADRs only there. Never read sibling modules' module-tier docs.
   - When planning **across modules** or deriving **black-box acceptance matrices** (Stage A of `/test-module`), read **only** the global tier so verification tests external contracts and functional design rather than private module internals.
@@ -44,9 +44,9 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
     │           ├── GLOSSARY.md        <- module tier (lazy): internal checkout sub-concepts
     │           └── adr/               <- module tier (lazy): internal checkout decisions
     └── billing/                       <- 1:1 context == single module
-        ├── GLOSSARY.md                <- context-global glossary (edited via docs/*-domain PR)
+        ├── GLOSSARY.md                <- context-global glossary (never edited on a module branch)
         └── docs/
-            ├── adr/                   <- context-global ADRs (edited via docs/*-domain PR)
+            ├── adr/                   <- context-global ADRs (never edited on a module branch)
             └── internal/              <- module tier (lazy): GLOSSARY.md and adr/
 ```
 

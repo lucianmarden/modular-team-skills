@@ -77,7 +77,7 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For an `interface-change`, confirm from the codebase and contracts that the requester genuinely cannot solve the problem inside their own **Owned scope** under `C-xx@vN`. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal).
 
-4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling" (or three times, adding "codebase-design", when shaping an `interface-change` contract), and grill it into shape a round of questions at a time, sharpening domain terms and updating global `GLOSSARY.md`/ADRs on a `docs/<slug>-domain` PR branch (or inline in local `.scratch/` mode) as decisions land.
+4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling" (or three times, adding "codebase-design", when shaping an `interface-change` contract), and grill it into shape a round of questions at a time, sharpening domain terms and updating global `GLOSSARY.md`/ADRs as decisions land (on GitHub, where the tracker doc's **Global domain docs** rule says; inline in local `.scratch/` mode).
 
 5. **Apply the outcome:**
    - **Approved `interface-change` (ICR)**:
