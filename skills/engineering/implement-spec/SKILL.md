@@ -24,9 +24,9 @@ Run **implementer subagents** in parallel, in the background, each in its own gi
 
 1. **Read the spec, guard scope, and claim leases.** Read the **Module spec** (plus parent **Feature spec** contracts `C-xx@vN`) and tickets to understand the task graph, **Owned scope**, and **Shared scope policy**. Hard-stop if the spec has open blockers, and name them. Run **Claim** on the spec, which cascades to its child tickets (in local `.scratch/` mode, perform all `.scratch/` reads and updates exclusively in the main checkout). Hard-stop if another developer holds the module. For any ticket resuming after a closed ICR blocker, read the ICR's resolution first (`wontfix` vs approved implementation).
 
-2. **(optional) Explore once.** Use an **exploration subagent** started with a fresh context window to conduct exploration required by the tickets. Save its markdown notes in a temporary directory outside the repo, accessible by future subagents, so implementer subagents focus on implementation rather than exploration.
+2. **Create or check out the Module integration branch.** Run **Get the branch** for the spec (never work directly on the base branch). On GitHub, open the **Draft PR** after the first ticket merges in step 5.
 
-3. **Create or check out the Module integration branch.** Run **Get the branch** for the spec (never work directly on the base branch). On GitHub, open the **Draft PR** after the first ticket merges in step 5.
+3. **(optional) Explore once.** On the checked-out branch, use an **exploration subagent** started with a fresh context window to conduct exploration required by the tickets. Save its markdown notes in a temporary directory outside the repo, accessible by future subagents, so implementer subagents focus on implementation rather than exploration.
 
 4. **Dispatch implementer subagents across the whole ready frontier.**
    - **Pick the batch**: every ready implementation ticket (hold any closing `[module-acceptance]` ticket until step 7). Hold a ticket back only when the tickets or exploration notes point to a specific file that it and another ticket in the batch or in flight would both edit, because a worktree only postpones that conflict to the merge. Name the file when you hold one. Sharing a module is not a reason: every ticket here does.
