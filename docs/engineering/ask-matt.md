@@ -2,7 +2,7 @@
 
 `ask-matt` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has run long), and it names the skill or the sequence of skills that fits, plus where the human decisions in that sequence sit.
 
-It recommends and stops. It does not grill, write a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), open a file or fire the skill it just named; what you get back is the next thing to type, and you type it. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
+It recommends and stops. It does not grill, write a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), open a file or fire the skill it just named; what you get back is the next thing to type, and you type it. It says which skill to run and what comes after it, and leaves how each skill works to that skill. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
 
 ## When to reach for it
 
@@ -27,11 +27,11 @@ The tracker-dependent routes (triage, `to-spec`, `to-tickets`, `implement`) assu
 
 The skill's leading word is **flow**, a path *through* the skills rather than a single skill. When you name your situation, the router places you at a step on a flow. That is a different answer from "here is the skill that matches your keywords". There are five kinds of route, and the skill itself describes them in full:
 
-- **The main flow**, idea to ship. Grill (at the global tier for cross-module seams, or pointed at a Module Spec for module-tier internal docs), spec (fanning multi-module specs out into unassigned pull-ready Module Specs with [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md)), tickets, implement under [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) on a shared Module integration branch (one ticket at a time with [implement](https://aihero.dev/skills-implement), or the module's task graph in parallel with [implement-spec](https://aihero.dev/skills-implement-spec)), black-box module verification with [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md), [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md), Draft-to-Ready pull request delivery with [pr](https://aihero.dev/skills-pr) (where two-tier closing closes intra-module slices on push and closes cross-module Module Specs on PR merge into `main`), then [retro](https://aihero.dev/skills-retro).
-- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports and cross-module `interface-change` requests, something broken, or an effort too foggy and too large to hold in one session.
+- **The main flow**, idea to ship. It starts with [grill-with-docs](https://aihero.dev/skills-grill-with-docs) and ends with [retro](https://aihero.dev/skills-retro). The size of the work picks the route between them: straight to [implement](https://aihero.dev/skills-implement) for one session, through [to-spec](https://aihero.dev/skills-to-spec) and [to-tickets](https://aihero.dev/skills-to-tickets) for several sessions in one module, or through `to-spec` and [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md) for several modules.
+- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports and cross-module `interface-change` requests, a pull request closed without merging, something broken, or an effort too foggy and too large to hold in one session.
 - **Codebase health**, upkeep rather than feature work. [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) surveys the code for deepening opportunities, and each one it finds re-enters the main flow as an idea.
 - **Standalones**, which sit off every flow and which you use on their own: the prototype, the questionnaire, the research run.
-- **A discipline and vocabulary layer underneath**, the model-invoked references ([domain-modeling](https://aihero.dev/skills-domain-modeling), [codebase-design](https://aihero.dev/skills-codebase-design), [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md), [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md)) the other skills pull in.
+- **A discipline and vocabulary layer underneath**, the model-invoked skills ([grilling](https://aihero.dev/skills-grilling), [tdd](https://aihero.dev/skills-tdd), [domain-modeling](https://aihero.dev/skills-domain-modeling), [codebase-design](https://aihero.dev/skills-codebase-design), [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md), [pr](https://aihero.dev/skills-pr)) the other skills pull in. Call one directly when you want only that.
 
 ## The phase boundary
 
@@ -55,7 +55,7 @@ People keep asking for one in the README. This skill is that list. A static tabl
 
 **It told me half the skills aren't installed.**
 
-This is a known bug, and it is not fixed. Most of the skills the router routes you through set `disable-model-invocation: true`, which means the harness leaves them out of the skill list it injects into the agent's context. The agent reads that list as exhaustive and reports them missing. In one reported session, it declared the whole spec-and-tickets flow absent and rerouted to bare `/grilling` and `/tdd`. Sixteen of the plugin's twenty-seven skills carry the flag, so this is the common case rather than an edge. They are installed. Type the slash command anyway, or check `.claude-plugin/plugin.json`, which is the authority on what is present.
+This is a known bug, and it is not fixed. Most of the skills the router routes you through set `disable-model-invocation: true`, which means the harness leaves them out of the skill list it injects into the agent's context. The agent reads that list as exhaustive and reports them missing. In one reported session, it declared the whole spec-and-tickets flow absent and rerouted to bare `/grilling` and `/tdd`. Seventeen of the plugin's thirty skills carry the flag, so this is the common case rather than an edge. They are installed. Type the slash command anyway, or check `.claude-plugin/plugin.json`, which is the authority on what is present.
 
 **It described a skill's behaviour, and the skill doesn't do that.**
 
@@ -63,7 +63,7 @@ This is also a real bug, and also not fixed. The router answers from its own one
 
 **Why is it prose instead of a numbered checklist?**
 
-It is a fair complaint. An open issue argues that most of the routing is deterministic and that the narrative makes it hard to scan. Nothing stops you asking for the compressed form: "just give me the sequence" gets you the sequence. The prose carries the conditional part: the branches, where a human decision is expected, and where to clear or compact between steps. A flat checklist drops exactly that.
+Most of it no longer is: the main flow is a numbered list, and a table picks the route by size. The prose that is left carries what a flat checklist drops: the branches, where a human decision is expected, and where to clear or compact between steps. If you want only the sequence, ask for it.
 
 **Can it route over my own skills, or another author's?**
 
