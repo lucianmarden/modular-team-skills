@@ -17,7 +17,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Blocking**: GitHub's **native issue dependencies**. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+); remove one with `--remove-blocked-by <blocker>`. Older `gh`: `gh api --method POST repos/{owner}/{repo}/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the numeric **database id** (`gh api repos/{owner}/{repo}/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line in the child body, below any `Part of` line. A ticket is unblocked when every blocker is closed.
 - **Count open blockers**: `gh api repos/{owner}/{repo}/issues/<n> --jq .issue_dependencies_summary.blocked_by` (0 means startable).
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
+- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`. `ready-for-agent`, `needs-triage` and the other triage roles are canonical names, here and in every skill: pass `gh` the string that `docs/agents/triage-labels.md` maps them to.
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
 File issues only into the user's own repo. Never file into `mattpocock/skills` or `lucianmarden/modular-team-skills` (the repos these skills come from) unless the user owns the target repo.
@@ -114,12 +114,13 @@ The `assignees` field is an execution lease. The unit of lease is a spec: a `mod
 
 **Current user**: `ME="$(gh api user --jq .login)"`.
 
-**Pull pool** (unclaimed, startable work):
+**Pull pool** (unclaimed, startable work). Run it as written: the first line looks up this repo's name for `ready-for-agent`.
 
 ```bash
-gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -f query='
-query($owner:String!,$repo:String!,$endCursor:String){repository(owner:$owner,name:$repo){
-  issues(first:50,after:$endCursor,states:OPEN,labels:["ready-for-agent"],orderBy:{field:CREATED_AT,direction:ASC}){
+export READY="$(awk -F'|' '$2 ~ /ready-for-agent/ {gsub(/^[ `]+|[ `]+$/, "", $3); print $3}' "$(git rev-parse --show-toplevel)/docs/agents/triage-labels.md")"
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -f ready="${READY:?no ready-for-agent row in docs/agents/triage-labels.md}" -f query='
+query($owner:String!,$repo:String!,$ready:String!,$endCursor:String){repository(owner:$owner,name:$repo){
+  issues(first:50,after:$endCursor,states:OPEN,labels:[$ready],orderBy:{field:CREATED_AT,direction:ASC}){
     pageInfo{hasNextPage endCursor}
     nodes{number title assignees(first:10){nodes{login}} parent{labels(first:20){nodes{name}}}
       issueDependenciesSummary{blockedBy} subIssuesSummary{total completed}
@@ -127,7 +128,7 @@ query($owner:String!,$repo:String!,$endCursor:String){repository(owner:$owner,na
   --jq '.data.repository.issues.nodes[] | select(
     (.assignees.nodes | length) == 0
     and .issueDependenciesSummary.blockedBy == 0
-    and ([.parent.labels.nodes[]?.name] | any(IN("module-spec","ready-for-agent")) | not)
+    and ([.parent.labels.nodes[]?.name] | any(IN("module-spec", env.READY)) | not)
     and ([.closedByPullRequestsReferences.nodes[] | select(.state == "OPEN" and (.isDraft | not))] | length) == 0
     and (.subIssuesSummary.total == 0 or .subIssuesSummary.completed < .subIssuesSummary.total)
   ) | "#\(.number) \(.title)"'

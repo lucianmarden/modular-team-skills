@@ -20,7 +20,7 @@ It writes into the repo you run it in:
 | --- | --- |
 | `issue-tracker.md` | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
-| `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
+| `triage-labels.md` | `docs/agents/` |
 | An `## Agent skills` block | `AGENTS.md`, plus an `@AGENTS.md` line in `CLAUDE.md` if you have one |
 
 You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
@@ -32,7 +32,7 @@ It starts each section with the recommended answer, and skips any question its e
 | Decision | What it proposes | When it asks |
 | --- | --- | --- |
 | **Issue tracker** | the one matching your `git remote` | always, because this is the one real choice |
-| **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
+| **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), or on a re-run, the names already in `triage-labels.md` | always, except on local markdown, where a `Status:` line holds the canonical name |
 | **Domain docs** | single-context: global `GLOSSARY.md` plus `docs/adr/` at the root, paired with lazy module-tier `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` inside individual modules' owned scopes | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
 
 The tracker options:
@@ -63,7 +63,11 @@ Yes, as long as each [harness](https://www.aihero.dev/ai-coding-dictionary/harne
 
 **It didn't create my triage labels.**
 
-Earlier versions wrote `docs/agents/triage-labels.md` without running `gh label create`. Setup now ensures the six modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`) and your configured triage labels exist on GitHub during step 4, along with `bug`, `enhancement` and the `wayfinder:map` and `wayfinder:<type>` labels that [wayfinder](https://aihero.dev/skills-wayfinder) needs. Re-run it on a repo set up before that change.
+Earlier versions wrote `docs/agents/triage-labels.md` without running `gh label create`. Setup now ensures the six modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`) and your configured triage labels exist on GitHub during step 4, along with `bug`, `enhancement` and the `wayfinder:map` and `wayfinder:<type>` labels that [wayfinder](https://aihero.dev/skills-wayfinder) needs. Existing labels keep their colour and description. Versions that did run it still skipped the triage labels when the `triage` skill wasn't installed, although `to-spec`, `to-tickets` and others apply them. Re-run it on a repo set up before either change.
+
+**Can I rename a triage label later?**
+
+Yes. Edit the "Label in our tracker" column in `docs/agents/triage-labels.md`, and rename the label on GitHub with `gh label edit <old> --name <new>`, which keeps it on the issues that already carry it. The skills and the query that lists startable work read the name from that table, so nothing else changes.
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
@@ -79,7 +83,7 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 ## It's working if
 
-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
+- `docs/agents/issue-tracker.md`, `docs/agents/domain.md` and `docs/agents/triage-labels.md` exist.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.

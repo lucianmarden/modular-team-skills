@@ -18,7 +18,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Structural role is recorded as a `Kind:` line (`feature-spec`, `spec` for a single-module spec, `module-spec`, `seam-skeleton`, `composition`, `interface-change`, `contract-impl`, `bug`, or `ticket`) near the top of each file
 - Parent and module are recorded as `Parent: <path>` and `Target module: <module-name>` lines
 - Blocking is recorded as a `Blocked by:` line listing paths relative to `.scratch/<feature-slug>/` (or `none`). An issue is unblocked when every listed file has `Status: closed`
-- Triage state is recorded as a `Status:` line near the top of each issue file (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, or `closed`)
+- Triage state is recorded as a `Status:` line near the top of each issue file (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`, or `closed`), always in these canonical names
 - Claim lease is recorded on a separate `Claimed by: <user-or-none>` line near the top of each issue file (never overload `Status:` with claim state)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 - **Worktree rule:** When running parallel git worktrees (such as in `/implement-spec`), read and update `.scratch/` state exclusively in the **main checkout** (pass absolute paths to `.scratch/` in the main checkout) so worktree copies never diverge on claim or status lines

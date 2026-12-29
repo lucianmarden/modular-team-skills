@@ -26,14 +26,13 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 2. Present findings and ask
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B on the local tracker, Section C when there's only one bounded context).
 
 **Section A: Issue tracker.**
 
@@ -49,13 +48,13 @@ Record the choice in `docs/agents/issue-tracker.md`. The GitHub template carries
 
 A GitHub tracker needs a reachable repo. When the user picks it and no `git remote` points at GitHub, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view --json nameWithOwner` prints the **user's** repo from inside this directory (with an `upstream` remote it may print the wrong one; fix that with `gh repo set-default <owner>/<repo>`); if it can't, stop and tell the user what's missing.
 
-**Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
-
-If it is installed, ask exactly one question:
+**Section B: Triage label vocabulary.** Several skills apply these labels, not only `triage`. On the local tracker, take the defaults without asking: the role is a `Status:` line there, always in its canonical name. Otherwise ask exactly one question:
 
 > Do you want to keep the default triage labels? (recommended: **yes**)
 
-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
+If `docs/agents/triage-labels.md` already exists, its names take the place of the defaults: list them, and ask "keep your current triage labels?" instead.
+
+The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write the names you asked about as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides, leaving every other name as it was, so the skills apply existing labels instead of creating duplicates.
 
 **Section C: Domain docs.** Default to **single-context** (a global `GLOSSARY.md` + `docs/adr/` at the repo root for cross-module vocabulary and interface seams, paired with lazy module-level `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` inside individual modules' owned scopes when large modules need internal domain docs). This fits almost every repo; write it without asking.
 
@@ -66,7 +65,7 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 Show the user a draft of:
 
 - The `## Agent skills` block for `AGENTS.md`, plus the `@AGENTS.md` line for `CLAUDE.md` when step 4 calls for one
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md`
 
 Let them edit before writing.
 
@@ -100,15 +99,13 @@ The block:
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
 
-Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
-
-On GitHub, always ensure these labels exist via `gh label create <name> --force`, regardless of whether `triage` is installed: the six modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`), `bug` and `enhancement`, and the five wayfinding labels (`wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). When Section B also ran, create each configured triage label the tracker lacks. `--force` overwrites an existing label's colour and description, so skip labels that `gh label list --limit 200` already shows. `module:<name>` labels are created later, by the skills that publish module work.
+On GitHub, always ensure these labels exist via `gh label create <name> --force`: the five triage labels, under the names Section B settled, the six modular workflow labels (`feature-spec`, `module-spec`, `interface-change`, `contract-impl`, `seam-skeleton`, `composition`), `bug` and `enhancement`, and the five wayfinding labels (`wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). `--force` overwrites an existing label's colour and description, so skip labels that `gh label list --limit 200` already shows. `module:<name>` labels are created later, by the skills that publish module work.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
-- [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
+- [triage-labels.md](./triage-labels.md): label mapping, with the Section B names in the "Label in our tracker" column
 - [domain.md](./domain.md): domain doc consumer rules + layout
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
