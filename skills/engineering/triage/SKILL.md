@@ -86,7 +86,7 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
      1. **Record the new version** in the **Contract record** (see the tracker doc). Re-fetch its body, add the next free version (another ICR may have used `v(N+1)`) beside the older entries, write it, and read it back. Keep `vN` listed, so open work on it still passes the **Ready gate**.
         - **Feature spec open**: it is the record. Reopen a closed one, with its `composition` (unassigned), only if the maintainer explicitly wants to extend the feature.
         - **Post-ship work** (**Feature spec** closed or absent): leave it unedited. The record is the ICR that already has a `## Supported contract versions` section for this contract, else this ICR: add that section, starting with the version now in force. Put a `Contract record: <that ICR>` line on the requester ticket, its parent spec if any, and every issue below, and make every new issue top-level, citing `Related to #<feature-spec>`.
-     2. **Pick the provider issue** by the live state of the provider module. Post-ship, only the first and last rows apply.
+     2. **Pick the provider issue** by the live state of the provider module. Post-ship, only the first and last rows apply. If the ICR names no requester ticket (it came from a PR review), skip the first row and every rule about that ticket.
 
         | Module that has to change | Who delivers |
         | --- | --- |

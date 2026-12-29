@@ -49,7 +49,7 @@ The output is a markdown PR body, not an HTML page. GitHub renders Mermaid block
 
 **Can it sort through the review comments that come back?**
 
-No. It writes the body and stops. Users have asked more than once for a way to triage comments from other developers or review bots (which are worth acting on, which are non-issues). This skill does not do that.
+No. It writes the body and stops. Users have asked more than once for a way to triage comments from other developers or review bots (which are worth acting on, which are non-issues). This skill does not do that. For a PR that `implement` or `implement-spec` marked ready, run [implement](https://aihero.dev/skills-implement) on its issue again, and it works through the comments.
 
 **Does it keep the body up to date as the PR changes?**
 

@@ -18,6 +18,7 @@ Where the work currently lives decides whether this is the right skill:
 | Only in the conversation you just had, and it's still small | `/implement` right there, in the same window |
 | Not written down anywhere yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or [grill-me](https://aihero.dev/skills-grill-me) if there's no codebase |
 | One concrete behaviour you want test-first, with no spec | [tdd](https://aihero.dev/skills-tdd) directly |
+| A pull request that is Ready and got review comments, a failing check or a merge conflict | `/implement #42`, with the issue or the PR number |
 | Already built, and you want it checked | [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) directly |
 
 The same-session case is worth naming because the skill's own first line doesn't cover it. `SKILL.md` says "the spec, Module spec, or ticket", which pushes the [model](https://www.aihero.dev/ai-coding-dictionary/model) to look for an issue or file that doesn't exist. If the plan lives only in the thread, say so when you invoke it.
@@ -37,7 +38,7 @@ A run has six steps, in order:
 3. Run single test files as it goes, then the typecheck and the full test suite once after the last slice. `tdd` owns this rule.
 4. When closing out an unsplit Module Spec or a final `[module-acceptance]` ticket, run [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) in a fresh context window to verify functional stories, invariants, and error modes at the public entrypoint.
 5. Verify owned scope and claim lease, and commit. If this run finishes a pull request, run [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) over the whole branch. An ordinary slice ticket skips the review, because its module is reviewed once when it closes.
-6. Push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
+6. Push and apply **two-tier close-out**: close intra-module child tickets immediately upon pushing to the Module integration branch (keeping a Draft PR open with `Closes #<module-spec>`), and on module completion format the PR with [pr](https://aihero.dev/skills-pr) and mark it ready for review, once CI passes, so merging into `main` automatically closes the Module Spec and unblocks downstream `[composition]`.
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
@@ -62,6 +63,21 @@ Not with `/implement`: one invocation, one ticket. For a whole spec in one run, 
 **Can it open a pull request instead of committing?**
 
 Yes, on a GitHub tracker. Every slice ticket of one Module Spec commits onto the shared Module integration branch (`feat/mod-<id>-<module>`): pushing the first slice opens a Draft PR targeting `main` (`Closes #<module-spec>`), intermediate slices push to that same Draft PR, and completing the final `[module-acceptance]` ticket (or an unsplit Module Spec) updates the body via [pr](https://aihero.dev/skills-pr) and marks it ready for review. On an offline `.scratch/` tracker with no remote, `implement` skips PR creation, closes slices on the branch, and closes the Module Spec once you let it merge into the base branch.
+
+**My reviewer asked for changes, or CI went red. What now?**
+
+Run `/implement` again on the same issue or on the pull request. It sees that the PR is already Ready and follows up instead of building again:
+
+| What came back | What it does |
+| --- | --- |
+| A small fix from someone who can write to the repo | Fixes it, pushes, and replies in the thread. The PR stays Ready |
+| A comment from anyone else, one outside the PR's scope, or one the agent disagrees with | Shows it to you and lets you decide |
+| A check that fails because of this module | Fixes it |
+| A check that fails because of something outside the module | Reports it to you and leaves it |
+| A conflict with the base branch | Merges the base in and resolves conflicts in the module's own files. A conflict in any other file stops the run |
+| A request to change an interface contract | Files an `interface-change` issue. The PR goes back to Draft only if it can't merge without the change |
+
+It reviews only the new commits, and only when they change behaviour. It leaves threads for the reviewer to resolve, and never merges the PR.
 
 **Can I keep the review out of the run?**
 

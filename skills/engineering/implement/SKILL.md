@@ -12,9 +12,11 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 1. **Fetch, check blockers, claim the lease, and prepare the branch.** If the user passes an issue/ticket reference, fetch it (plus its parent **Module spec** and **Feature spec**, if any) from the **Issue tracker** and state its title, target module, and **Owned scope** before starting. If the reference is ambiguous, ask.
    - If the target carries `feature-spec` (a multi-module parent spec), hard-stop and tell the user to run `/to-module-specs` first.
+   - On GitHub, run the **Open PR lookup** (for a closed child ticket, on its parent spec). If the PR is open and Ready, or the user passed such a PR, follow **PR follow-up** instead of the steps below.
    - If the target has open blockers, hard-stop and name them, even when the user passed the reference directly.
    - Run **Claim**. Hard-stop if another developer holds the issue, its parent spec, or its module.
    - If the target is a `contract-impl` or `bug` whose parent **Module spec** is already closed, it missed that module's PR: re-parent it to the open **Feature spec** (or make it top-level if that is closed too), add it as a blocker on the open `composition`, and deliver it on its own branch.
+   - If that parent **Module spec** is still open but its PR is already Ready, without this issue in it, re-parent the target the same way, block it on the **Module spec**, and stop: it starts once the PR merges.
    - If this issue was previously blocked by an **Interface change request** (`interface-change`), read the closed ICR's resolution comment before writing code and resume as `module-isolation` describes: approval settles the contract but does not mean the provider's code exists, and `wontfix` means the contract stays as it was.
    - Run **Get the branch** for the row of the lifecycle table that matches the issue. Never commit directly on the base branch.
 
