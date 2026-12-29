@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec, **Module spec**, or ticket, or in a plain description or a plan agreed in this conversation.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`, unless you work **Without an issue**. Its doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
+The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`, unless you work **Without an issue**. Do the same if its doc lacks an operation a skill names or a script it calls. That doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
 
 ## Small change
 
@@ -32,7 +32,7 @@ If a condition turns out false, stop and say which:
 
 A small change, or a larger plan that exists only in the conversation, needs no issue, so don't create one. This section replaces steps 1 and 6 of the **Process**, and there is no lease to re-check.
 
-- **Start**: in a repo with modules and a tracker, run the `module:<name>` query of the **Holder check** and stop if it names another developer. This takes no lease, so someone can still claim the module while you work. Then create `fix/<slug>`, `chore/<slug>` or `feat/<slug>` from the freshly fetched base branch on GitHub, run **Get the branch** on a local tracker, or stay on the active branch with no tracker. Note the commit you start from.
+- **Start**: in a repo with modules and a tracker, run the **Holder check** for the module, without an issue number, and stop if it names another developer. This takes no lease, so someone can still claim the module while you work. Then create `fix/<slug>`, `chore/<slug>` or `feat/<slug>` from the freshly fetched base branch on GitHub, run **Get the branch** on a local tracker, or stay on the active branch with no tracker. Note the commit you start from.
 - **Deliver**: commit. On GitHub, push, open a Draft PR with the body from the "pr" skill, and mark it ready once the **CI check** of the **Ready gate** passes. On a local tracker, ask before merging into the base branch.
 
 ## Process

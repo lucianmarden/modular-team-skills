@@ -23,7 +23,7 @@ Filing an interface change request or re-checking an active claim lease requires
 
 Every unit of module work names one **owned scope** root glob (such as `packages/billing/**`, which also encloses optional module-tier `<module-root>/docs/GLOSSARY.md` and `<module-root>/docs/adr/` while keeping root `/GLOSSARY.md` and `/docs/adr/` off-limits), one **public interface entrypoint**, and an explicit **shared scope policy** for repo-wide files like lockfiles or migrations. Imports from peer modules cross only their declared public entrypoints, never their internal files, and dependencies between modules stay acyclic.
 
-Before committing and again before pushing, the skill checks all modified and untracked paths against the owned scope and re-verifies that your tracker claim lease still belongs to you. If an internal edit turns another module's existing tests red, that breakage counts as a contract change: revert it or file an interface change request, and never rewrite the peer module's tests.
+Before every commit, a small script compares every changed path, committed or not, with the owned scope. Before the first commit and again before pushing, the skill re-verifies that your tracker claim lease still belongs to you. If an internal edit turns another module's existing tests red, that breakage counts as a contract change: revert it or file an interface change request, and never rewrite the peer module's tests.
 
 ## Common questions
 
@@ -37,7 +37,7 @@ Approval settles the new contract, even though its code may not exist yet. Triag
 
 ## It's working if
 
-- `git diff --name-only` and untracked file checks show edits strictly inside the target module's owned scope (plus any allowed shared-scope lockfile or migration).
+- The scope check in the trace says every changed path is inside the allowed globs, and the diff shows edits strictly inside the target module's owned scope (plus any allowed shared-scope lockfile or migration).
 - Peer modules are imported only through their public entrypoints and doubled at the seam from frozen `Consumed` contracts.
 - Discovering a missing field on a peer module produces a well-formed `interface-change` issue on the tracker and zero edits in the peer module's directory.
 - Resuming a ticket after a closed `interface-change` blocker starts by reading whether the request was approved or closed as `wontfix`.

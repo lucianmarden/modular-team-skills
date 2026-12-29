@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Break a single-module plan, spec, **Module spec**, or conversation into a set of **tickets**: tracer-bullet vertical slices inside one module's **Owned scope**, each declaring the tickets that **block** it, followed by a closing `[module-acceptance]` ticket when slicing a **Module spec** or single-module spec.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker and triage label vocabulary should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Process
 

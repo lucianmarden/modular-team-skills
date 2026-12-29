@@ -11,7 +11,7 @@ Three-axis review of the changes since a fixed point the user supplies, preceded
 
 The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Process
 
@@ -35,7 +35,7 @@ Look for the originating spec, in this order:
 
 **Deterministic module-isolation pre-check (when an Owned scope is declared):**
 
-For a `seam-skeleton` or `composition`, the **Owned scope** is the `Allowed paths` section of its body. Check every changed and untracked path from step 1 against the declared **Owned scope** and **Shared scope policy** (module-tier domain docs are valid inside **Owned scope**; edits to global-tier docs, meaning root `/GLOSSARY.md`, root `/docs/adr/`, or any `GLOSSARY-MAP.md`-mapped context's `GLOSSARY.md` and `docs/adr/`, violate it, except that a module that is its whole context may edit that context's docs: `docs/agents/domain.md`), and check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the parallel sub-agents from running.
+For a `seam-skeleton` or `composition`, the **Owned scope** is the `Allowed paths` section of its body. Call the Skill tool with "module-isolation" and run its scope check with the fixed point as the base ref. It reads the checked-out branch, so for a PR that is not checked out, run it in a temporary worktree of the PR's head (`git worktree add --detach <path> FETCH_HEAD` after step 1's fetch) with `origin/<baseRefName>`, and remove that worktree afterwards. Also check added imports in the diff for any direct import reaching into another module's private internal files (bypassing its declared `Public interface entrypoint`). Record any breach, or a scope check that could not run, as a hard violation to surface at the top of `## Module Isolation Pre-check` right above `## Standards`; do not stop the parallel sub-agents from running.
 
 ### 3. Identify the standards sources
 

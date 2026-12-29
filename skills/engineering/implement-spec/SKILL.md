@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 You have been provided a **Module spec** (or single-module spec) and its associated tickets describing how to implement it.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Its doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
+The issue tracker should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`. Its doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
 
 If the target carries the `feature-spec` label or lists multiple modules in `Module Partition & Ownership`, **hard-stop** and tell the user to run `/to-module-specs` first: `implement-spec` orchestrates a single module's ticket graph within one **Owned scope** so agile teammates can pull and build sibling modules concurrently without branch collisions.
 
@@ -38,9 +38,9 @@ Run **implementer subagents** in parallel, in the background, each in its own gi
    - installs dependencies the way the project does, because a new worktree holds only what git tracks;
    - calls the Skill tool twice, for "module-isolation" and "tdd", building the ticket strictly inside **Owned scope**;
    - if a `Consumed` or `Provided` **Interface contract** must change, files an `interface-change` issue via `module-isolation` without touching external modules and returns `PARKED_ON_ICR: <icr-ref>`;
-   - otherwise merges the integration branch tip into its own branch (never the base ref, which breaks the merge check in step 5), verifies changed/untracked paths stay within **Owned scope** / **Shared scope policy**, and reports done.
+   - otherwise merges the integration branch tip into its own branch (not the base ref, which **Get the branch** already merged), and reports done.
 
-5. **Enforce the scope gate on merge and close by tier.** Once an **implementer subagent** completes, merge its work to the **Module integration branch** with a **merger subagent** (fresh context window). Merge one ticket at a time, because they all land on the same branch, while the other implementers keep running. Before merging, the merger subagent checks `git diff --name-only --merge-base <integration-branch> <ticket-branch>` against **Owned scope** and **Shared scope policy**, rejecting the branch if any file violates module isolation. On a clean merge, push the branch (on GitHub, making sure the **Draft PR** is open), then:
+5. **Merge and close by tier.** Once an **implementer subagent** completes, merge its work to the **Module integration branch** with a **merger subagent** (fresh context window). Merge one ticket at a time, because they all land on the same branch, while the other implementers keep running. On a clean merge, push the branch (on GitHub, making sure the **Draft PR** is open), then:
    - If the merged child is labelled `contract-impl` or `bug`, it is Tier 2: comment the landing commit, add its own `Closes #<n>` line to the module PR body (locally, its `Landed on:` line), and leave it **open**. It has now **landed**, so schedule any ticket in this module that was waiting for it.
    - Otherwise close the slice ticket (Tier 1) so native `blocked-by` edges unblock dependent tickets live.
 

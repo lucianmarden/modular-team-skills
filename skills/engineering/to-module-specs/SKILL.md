@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Turn a multi-module **Feature spec** into independent, self-contained **Module specs** in the agile pull pool so developers can pull and build modules in parallel without touching each other's files or waiting on peer internals.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Process
 

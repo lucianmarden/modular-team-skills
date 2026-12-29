@@ -118,7 +118,7 @@ Call the Skill tool with "module-isolation" before modifying production files or
 - If the root cause sits inside the current target module's **Owned scope** without changing any **Interface contract**, fix and regression-test it inside **Owned scope** below. Settle the branch before you edit:
   - When you work under a skill that already did this (`implement` or `implement-spec`), stay on the current branch.
   - When the fix belongs to an issue or spec and the repo has a tracker doc (`docs/agents/issue-tracker.md`), run that doc's **Claim**, then its **Get the branch**.
-  - Otherwise, in a repo with modules and a tracker doc, first run the `module:<name>` query of its **Holder check** and stop if it names another developer. Then use a `fix/<slug>` branch, with a PR on a GitHub repo. Never commit directly to the base branch.
+  - Otherwise, in a repo with modules and a tracker doc, first run its **Holder check** for the module, without an issue number, and stop if it names another developer. Then use a `fix/<slug>` branch, with a PR on a GitHub repo. Never commit directly to the base branch.
 - If the root cause sits inside another module's **Owned scope**, or fixing it requires changing a `Provided` or `Consumed` **Interface contract**, remove all temporary probes outside your scope and file an `interface-change` issue (for contract changes) or a peer-module bug issue (for contract-violating defects) instead of editing across module seams:
   - Attach your minimised Phase 2 repro.
   - Label the bug issue `bug`, `ready-for-agent` and `module:<name>`. The `bug` label makes it Tier 2: it closes when its fix is merged, not when it is pushed.
@@ -146,6 +146,6 @@ Required before declaring done:
 
 - [ ] Original repro no longer reproduces (re-run the Phase 1 loop)
 - [ ] Regression test passes (or absence of seam is documented)
-- [ ] All `[DEBUG-...]` instrumentation removed across every module (`grep` the prefix) and `git diff --name-only --merge-base <base-ref>` plus `git ls-files --others --exclude-standard` (freshly fetched base ref) confirmed clean of edits outside **Owned scope** / **Shared scope policy**
+- [ ] All `[DEBUG-...]` instrumentation removed across every module (`grep` the prefix), and `module-isolation`'s scope check passes
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns

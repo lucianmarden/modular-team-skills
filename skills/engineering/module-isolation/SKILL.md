@@ -7,7 +7,7 @@ description: "Enforce single-module owned-scope boundaries, public-entrypoint im
 
 Keep each module's implementation decoupled so independent developers and agents can pull and build modules concurrently without merge conflicts or silent contract breakage.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 When designing or evaluating an interface seam, call the Skill tool with "codebase-design" for the deep-module and interface-contract vocabulary.
 
@@ -36,16 +36,15 @@ If no **Owned scope** is declared and the repository contains multiple modules, 
 
 ## 3. Re-verify scope and claim lease before commit and push
 
-Immediately before the first `git commit`, and again before `git push` or merge:
-
-1. Check every modified, committed, and untracked path against **Owned scope** and **Shared scope policy**. Use the tracker doc's **base ref** (`origin/<base-branch>` on GitHub), freshly fetched: a stale local base branch lists teammates' merged files as if they were yours.
+1. **Scope check, before every commit.** Run [scripts/check-scope.sh](./scripts/check-scope.sh) from this skill's folder. Pass the tracker doc's **base ref** (`origin/<base-branch>` on GitHub; with no base ref, the commit you started from) and one quoted glob for each permitted path: **Owned scope**, what the **Shared scope policy** allows, or an issue's `Allowed paths`.
    ```bash
-   git fetch origin   # skip when there is no remote
-   git diff --name-only --merge-base <base-ref>
-   git ls-files --others --exclude-standard
+   git fetch origin   # skip when there is no remote; a stale base lists teammates' merged files as yours
+   bash <skill-folder>/scripts/check-scope.sh <base-ref> 'packages/billing/**' 'package-lock.json'
    ```
-   Undo or relocate **your own** edits outside the permitted paths before committing. If a listed file was last changed by a commit you did not write (`git log <base-ref>..HEAD -- <path>`), do not revert it: the base ref is wrong or stale, so fix that first.
-2. Run the tracker doc's **Lease re-check**, unless you work without an issue and so hold no lease. If the lease is no longer yours, hard-stop without pushing.
+   It covers the branch's commits and everything uncommitted. Exit 0 is clean, 1 lists the paths outside, and 2 means it could not check, so don't commit. Whether an allowed shared file changed the way the policy says is yours to judge.
+
+   Undo or relocate **your own** edits outside the permitted paths. A committed one stays listed until you commit its undo. If a listed file was last changed by a commit you did not write (`git log <base-ref>..HEAD -- <path>`), do not revert it: the base ref is wrong or stale, so fix that first.
+2. **Lease, before the first commit, and again before `git push` or merge.** Run the tracker doc's **Lease re-check**, unless you work without an issue and so hold no lease. If the lease is no longer yours, hard-stop without pushing.
 
 ## 4. Route contract changes through Interface Change Requests (ICR)
 

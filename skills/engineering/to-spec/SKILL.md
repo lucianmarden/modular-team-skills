@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 This skill takes the current conversation context (or a tracker issue or cleared `wayfinder:map` passed as an argument) and codebase understanding and produces a spec. Don't interview the user: the decisions were settled upstream, so synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker and triage label vocabulary should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Process
 

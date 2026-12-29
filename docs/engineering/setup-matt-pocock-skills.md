@@ -1,6 +1,6 @@
 ## What it does
 
-`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -19,11 +19,12 @@ It writes into the repo you run it in:
 | It writes | Where |
 | --- | --- |
 | `issue-tracker.md` | `docs/agents/` |
+| `issue-tracker.sh`, on GitHub only | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
 | `triage-labels.md` | `docs/agents/` |
 | An `## Agent skills` block | `AGENTS.md`, plus an `@AGENTS.md` line in `CLAUDE.md` if you have one |
 
-You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
+You commit all of it. The script answers fixed questions, such as who holds a module and whether CI passed, so the agent doesn't have to build those queries itself. It only reads from GitHub. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
 
 ## The three decisions
 
@@ -55,7 +56,7 @@ No. GitHub and local markdown under `.scratch/` ship as ready-made templates, an
 
 **Do I need to re-run it after updating the skills?**
 
-Yes. The skills can update themselves, but the files in `docs/agents/` are copies, and an old `issue-tracker.md` can lack an operation that a newer skill calls by name. Earlier versions of the closing message told you to re-run only to switch trackers or start over. That was wrong.
+Yes. The skills can update themselves, but the files in `docs/agents/` are copies, and an old `issue-tracker.md` can lack an operation that a newer skill calls by name, or its script. Earlier versions of the closing message told you to re-run only to switch trackers or start over. That was wrong.
 
 **What happens to my local issues if I switch to GitHub?**
 
@@ -87,11 +88,11 @@ Not today. A user who runs the skills across many repos has an open request for 
 
 **Isn't it strange to have a skill that configures the other skills?**
 
-One long-standing complaint says yes, in these words: *"having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills."* The trade-off is real. Without a setup step, every skill that touches issues would need its own copy of the tracker instructions. The output is markdown you can read and edit, and that limits the risk. You can read every file it wrote and change it by hand. Make day-to-day changes that way.
+One long-standing complaint says yes, in these words: *"having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills."* The trade-off is real. Without a setup step, every skill that touches issues would need its own copy of the tracker instructions. The output is markdown, plus one short script on GitHub, that you can read and edit, and that limits the risk. You can read every file it wrote and change it by hand. Make day-to-day changes that way.
 
 ## It's working if
 
-- `docs/agents/issue-tracker.md`, `docs/agents/domain.md` and `docs/agents/triage-labels.md` exist.
+- `docs/agents/issue-tracker.md`, `docs/agents/domain.md` and `docs/agents/triage-labels.md` exist, plus `docs/agents/issue-tracker.sh` on GitHub.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.

@@ -44,7 +44,7 @@ Default posture: these skills were designed for GitHub. If a `git remote` points
 
 - **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI; recommended for multi-developer agile teams)
 - **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (for one developer; needs neither a remote nor `gh`)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph, and record it as freeform prose. Cover every operation the GitHub template names under **Delivery lifecycle** and **Claiming**, because other skills call them by name
+- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph, and record it as freeform prose. Cover every operation the GitHub template names under **Delivery lifecycle** and **Claiming**, because other skills call them by name. There is no script for it
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub template carries a "PRs as a request surface" flag, defaulted **off**. Leave it off on a first run: a user who wants external PRs in the triage queue can flip it in the file later.
 
@@ -67,10 +67,10 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 Show the user a draft of:
 
 - The `## Agent skills` block for `AGENTS.md`, plus the `@AGENTS.md` line for `CLAUDE.md` when step 4 calls for one
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md`
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md`, plus `docs/agents/issue-tracker.sh` on GitHub
 - Any label renames, or issues to move between labels
 
-On a re-run, start each file from the current template and carry over what is the user's: their settings (the PR flag, label names, layout) and anything they added, reworded or removed, in the block too. Show a diff against the existing files and name what you carried over. `git log -p -- docs/agents` often tells the user's edits from an older template's wording; ask about anything it doesn't settle. After a tracker switch, carry over only what still applies and list what you dropped. An "other" tracker has no template: keep its prose, and ask only about operations it lacks.
+On a re-run, start each file from the current template and carry over what is the user's: their settings (the PR flag, label names, layout) and anything they added, reworded or removed, in the block too. Show a diff against the existing files and name what you carried over. `git log -p -- docs/agents` often tells the user's edits from an older template's wording; ask about anything it doesn't settle. After a tracker switch, carry over only what still applies and list what you dropped. A switch away from GitHub also deletes `docs/agents/issue-tracker.sh`, because only the GitHub doc calls it. An "other" tracker has no template: keep its prose, and ask only about operations it lacks.
 
 Let them edit before writing.
 
@@ -109,12 +109,13 @@ On GitHub, first make the renames and moves the user confirmed. `gh label edit <
 Then write the docs files the user confirmed in step 3, from the seed templates in this skill folder:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
+- [issue-tracker-github.sh](./issue-tracker-github.sh): the checks that doc calls. On GitHub only, write it to `docs/agents/issue-tracker.sh` and make it executable
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping, with the Section B names in the "Label in our tracker" column
 - [domain.md](./domain.md): domain doc consumer rules + layout
 
 ### 5. Done
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later, and should re-run this skill after updating the skills, or to switch issue trackers: a re-run keeps their edits.
+Tell the user the setup is complete. Mention they can edit the files in `docs/agents/` directly later, and should re-run this skill after updating the skills, or to switch issue trackers: a re-run keeps their edits.
 
 After a switch from local markdown to GitHub, say that the existing `.scratch/` issues stay where they are, and offer to publish the open ones to GitHub, but do so only after the user confirms.

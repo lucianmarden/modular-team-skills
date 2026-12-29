@@ -7,7 +7,7 @@ description: "Verify a module's implementation against its Module Spec and versi
 
 Independently verify that a module's implementation satisfies its functional design and **Interface contracts** through its public entrypoint, eliminating author blind spots left by slice-by-slice TDD.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, or if its doc lacks an operation a skill names or a script it calls, tell the user to run `/setup-matt-pocock-skills`.
 
 ## Modes
 
