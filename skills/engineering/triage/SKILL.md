@@ -105,7 +105,12 @@ Show counts, current `assignees` (if any), and a one-line summary per item. Let 
      **Expand-contract** for a breaking change with other consumers. `vN` here means every older version the **Contract record** still lists. All of its issues block the open `composition`:
      - **Expand**: the provider issue from step 3 adds `v(N+1)` **beside** `vN` and keeps both working, so no merged consumer breaks.
      - **Migrate**: for each other consumer, update an unclaimed, unsliced **Module spec** in place and block it on the provider gate. For every other consumer (or where that edge would form a cycle), publish a Level 2 `contract-impl` for that module, blocked by the provider gate and by that module's **Module spec** if it is still open.
-     - **Contract**: publish one Level 2 `contract-impl` for the provider that removes `vN`, blocked by the provider gate, every migration, and every open **Module spec** that still consumes `vN`. Its brief says to remove the `vN` entry from the **Contract record** right after claiming, before any code. No open consumer is built against `vN` by then, and its own review and **Ready gate** need to read the final contract.
+     - **Contract**: publish one Level 2 `contract-impl` for the provider that removes `vN`. Until a consumer's move is merged, its code on the base branch may still use `vN`, so block this issue on the provider gate and on:
+       - the requester's Tier 2 issue: the requester ticket itself, or its parent spec when the ticket is a slice. Skip it when that is the `composition`, which already waits for this issue;
+       - every migration, including each **Module spec** updated in place;
+       - every open **Module spec** that still consumes `vN`.
+
+       Its brief says to remove the `vN` entry from the **Contract record** right after claiming, before any code. No open consumer is built against `vN` by then, and its own review and **Ready gate** need to read the final contract.
    - `ready-for-agent` (for `bug`, `enhancement`, or PR): post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)), and add the `module:<name>` label in a repo with more than one module.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
