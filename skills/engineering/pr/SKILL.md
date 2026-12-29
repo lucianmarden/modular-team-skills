@@ -40,7 +40,7 @@ Use this template for writing or updating the PR body:
 <optional: potential ramifications of merge>
 ```
 
-_(Omit `## Module & Contract Scope` only for standalone non-modular changes that have no `Module spec`, contract, or tracker issue.)_
+_(For a small change, as `implement` defines it, write only `## Summary` and `## Evidence`, plus its `Closes #<n>` line if it has an issue. Otherwise omit `## Module & Contract Scope` only for standalone non-modular changes that have no `Module spec`, contract, or tracker issue.)_
 
 ## Sections
 

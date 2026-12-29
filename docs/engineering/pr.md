@@ -16,7 +16,7 @@ Type `/pr`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) re
 
 ## The template
 
-Four sections on modular builds (omit `Module & Contract Scope` only on standalone non-modular changes):
+Four sections on modular builds (omit `Module & Contract Scope` only on standalone non-modular changes). A [small change](https://aihero.dev/skills-implement) needs only Summary and Evidence, plus a `Closes #<n>` line if it has an issue:
 
 - **Summary**: one or more small visuals, each placed next to the short text it supports. Use one, sometimes several, rarely all of them. Keep only the calls, files, props, and boundaries the reviewer needs.
 - **Module & Contract Scope**: the module's **owned scope** root glob (verified clean against the base branch), `Provided` and `Consumed` contract versions (`C-xx@vN`), and per-line two-tier `Closes #<gate-issue>` keywords (putting `Closes #<parent-spec>` and a line for each `contract-impl` or `bug` child that landed on the branch on a module or sliced single-module spec PR, and placing `Closes #<feature-spec>` exclusively on the mandatory closing `composition` PR of a multi-module Feature Spec).

@@ -45,7 +45,7 @@ Immediately before the first `git commit`, and again before `git push` or merge:
    git ls-files --others --exclude-standard
    ```
    Undo or relocate **your own** edits outside the permitted paths before committing. If a listed file was last changed by a commit you did not write (`git log <base-ref>..HEAD -- <path>`), do not revert it: the base ref is wrong or stale, so fix that first.
-2. Run the tracker doc's **Lease re-check**. If the lease is no longer yours, hard-stop without pushing.
+2. Run the tracker doc's **Lease re-check**, unless you work without an issue and so hold no lease. If the lease is no longer yours, hard-stop without pushing.
 
 ## 4. Route contract changes through Interface Change Requests (ICR)
 

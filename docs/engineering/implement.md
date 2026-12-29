@@ -15,23 +15,24 @@ Where the work currently lives decides whether this is the right skill:
 | A ticket on the tracker | `/implement #42`, one ticket per [session](https://www.aihero.dev/ai-coding-dictionary/session), [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) context between tickets |
 | A spec, not yet split up, and the build spans sessions | [to-tickets](https://aihero.dev/skills-to-tickets) first, then `/implement` per ticket |
 | A spec, and the build is small | `/implement` directly against the spec |
-| Only in the conversation you just had, and it's still small | `/implement` right there, in the same window |
+| Only in the conversation you just had, it stays in one module, and it fits one session | `/implement` right there, in the same window |
+| A typo, a config value or a one-function fix, with or without an issue | `/implement <what to change>`, which takes the small-change path below |
 | Not written down anywhere yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or [grill-me](https://aihero.dev/skills-grill-me) if there's no codebase |
 | One concrete behaviour you want test-first, with no spec | [tdd](https://aihero.dev/skills-tdd) directly |
 | A pull request that is Ready and got review comments, a failing check or a merge conflict | `/implement #42`, with the issue or the PR number |
 | Already built, and you want it checked | [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md) directly |
 
-The same-session case is worth naming because the skill's own first line doesn't cover it. `SKILL.md` says "the spec, Module spec, or ticket", which pushes the [model](https://www.aihero.dev/ai-coding-dictionary/model) to look for an issue or file that doesn't exist. If the plan lives only in the thread, say so when you invoke it.
+If the plan lives only in the thread, say so when you invoke it, so the [model](https://www.aihero.dev/ai-coding-dictionary/model) doesn't look for an issue or file that doesn't exist. It needs no issue and no spec: a small one takes the small-change path below, and a larger one gets the full run, review included. If it is too big for one session or one pull request, [to-spec](https://aihero.dev/skills-to-spec) in the same window is the better start, but that is your choice. A plan that crosses modules or changes an interface contract can't skip that planning.
 
 ## Prerequisites
 
-On a GitHub tracker, `implement` checks out (or creates from the base branch) the shared **Module integration branch** (`feat/mod-<id>-<module>`) for a Module Spec and its child tickets, never committing directly to `main`. On a local `.scratch/` tracker it uses the same branch names, and asks before merging into your base branch. A same-session change with no tracker commits on your active branch.
+On a GitHub tracker, `implement` checks out (or creates from the base branch) the shared **Module integration branch** (`feat/mod-<id>-<module>`) for a Module Spec and its child tickets, never committing directly to `main`. On a local `.scratch/` tracker it uses the same branch names, and asks before merging into your base branch. Work without an issue needs no tracker: on GitHub it gets its own short-lived branch and pull request, and in a repo with no tracker it is committed on your active branch.
 
 If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets) or [to-module-specs](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/to-module-specs.md), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `change-review` reads the same configuration to find the originating spec at close-out.
 
 ## What one run does
 
-A run has six steps, in order:
+A full run has six steps, in order:
 
 1. Check for open blockers and claim the lease on the tracker (hard-stopping if the work is blocked, or if a teammate already holds the issue or its module), read the ticket and its enclosing Module Spec, lock the **owned scope**, and check out the Module integration branch (or dedicated gate branch).
 2. Drive [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams (reading global and active module-tier domain docs), routing any cross-module contract change into an `interface-change` issue instead of editing peer modules.
@@ -43,6 +44,20 @@ A run has six steps, in order:
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
 Your claim on the spec carries over from ticket to ticket. The tracker records your account, not your session, so it cannot stop a second session of yours from editing the same branch. That is why a fresh session that finds the spec already claimed by you asks once whether another session is still working on it. Type `/implement #43, continue` to skip the question.
+
+## Small changes
+
+A typo should not cost as much process as a module. `/implement fix the typo in the billing error message` takes a lighter path when the change stays in one module, changes no interface contract, belongs to no open spec, and can be reviewed in a few minutes. The agent states why each of these holds before it edits.
+
+| Kept, because it protects your teammates | Dropped |
+| --- | --- |
+| Owned scope and public entrypoints | A spec and tickets |
+| Stopping when someone else holds the module | Creating an issue for it |
+| A branch and a pull request on GitHub | [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) |
+| A failing test first when behaviour changes | [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md): the agent rereads its own diff once |
+| The project's checks, and green CI before the PR is ready | The long PR body |
+
+If the change already has its own issue, the agent claims it and the pull request closes it, as usual. A ticket under a spec never takes this path. If it only turns out too big to review in a few minutes, the agent carries on with the full run, issue or not. If it needs a contract change, crosses modules or belongs to an open spec, the agent stops and names the route to take instead.
 
 ## Pre-agreed seams
 

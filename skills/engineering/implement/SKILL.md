@@ -1,12 +1,39 @@
 ---
 name: implement
-description: "Claim and implement a piece of work based on a Module Spec, single-module spec, or ticket."
+description: "Claim and implement a piece of work based on a Module Spec, single-module spec, or ticket, or from a plain description or the plan in this conversation."
 disable-model-invocation: true
 ---
 
-Implement the work described by the user in the spec, **Module spec**, or ticket.
+Implement the work described by the user in the spec, **Module spec**, or ticket, or in a plain description or a plan agreed in this conversation.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Its doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
+The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`, unless you work **Without an issue**. Its doc owns the **Claiming** and **Delivery lifecycle** operations named in bold below.
+
+## Small change
+
+Take this path instead of the full **Process** only when **all** of these hold. Before editing, state in one line each why they do:
+
+- **One place**: every edit stays inside one module's **Owned scope**, or the repo has no modules. Prose outside every module (a root `README.md`) counts too, except global-tier domain docs.
+- **No contract change**: signatures, data shapes, invariants and error modes at the public entrypoint stay as agreed, and other modules' tests pass unedited.
+- **No open spec covers it**: check the tracker's open specs. An issue that is a spec, has a parent, or carries `seam-skeleton`, `composition`, `interface-change` or `contract-impl` never qualifies.
+- **Reviewable in a few minutes**: it does one thing, its effect shows in the diff alone, and it touches no data migration, permissions or concurrency.
+
+1. **Start.** With an issue, run step 1 of the **Process**. Without one, start as **Without an issue** says.
+2. **Build.** Call the Skill tool with "module-isolation" when you edit a module, and with "tdd" when behaviour changes: failing test first. Ask for any scope and seam confirmation in one question. Run the project's own checks, then reread your diff once against the documented standards instead of running "test-module" and "change-review".
+3. **Deliver.** With an issue, follow steps 4 and 6 of the **Process**. Without one, deliver as **Without an issue** says. Call the Skill tool with "pr" for the PR body.
+
+If a condition turns out false, stop and say which:
+
+- **Only "reviewable in a few minutes" fails**: continue with the full **Process**, with or without an issue. If the plan is too big for one session or one PR, suggest `/to-spec` first, but let the user decide.
+- **A contract must change**: follow `module-isolation` to file an `interface-change` issue. With no issue of your own, its requester ticket is `none (no issue)`.
+- **An open spec covers it**: tell the user to run `/implement` on that spec or its ticket.
+- **It is unclear or crosses modules**: tell the user to run `/triage` on the issue, or `/to-spec` without one.
+
+## Without an issue
+
+A small change, or a larger plan that exists only in the conversation, needs no issue, so don't create one. This section replaces steps 1 and 6 of the **Process**, and there is no lease to re-check.
+
+- **Start**: in a repo with modules and a tracker, run the `module:<name>` query of the **Holder check** (locally, read `Claimed by:` in open files with that `Target module:`) and stop if it names another developer. This takes no lease, so someone can still claim the module while you work. Then create `fix/<slug>`, `chore/<slug>` or `feat/<slug>` from the freshly fetched base branch on GitHub, run **Get the branch** on a local tracker, or stay on the active branch with no tracker. Note the commit you start from.
+- **Deliver**: commit. On GitHub, push, open a Draft PR with the body from the "pr" skill, and mark it ready once the **CI check** of the **Ready gate** passes. On a local tracker, ask before merging into the base branch.
 
 ## Process
 
@@ -31,7 +58,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 5. **Review once per PR.** The review runs when the PR is about to become Ready, over everything the PR delivers.
    - **A slice ticket, `contract-impl` or `bug` under an open spec**: skip the review. It lands on the shared **Module integration branch**, which is reviewed as a whole when the module closes.
-   - **Anything else** (a `[module-acceptance]` ticket, an unsplit spec, or an issue with its own PR): call the Skill tool with "change-review", giving the tracker doc's **base ref**, freshly fetched, as the fixed point so it covers the whole branch and not just this session's commits. For a change with no tracker issue, use the commit you started from. Commit any fixes inside **Owned scope** on top.
+   - **Anything else** (a `[module-acceptance]` ticket, an unsplit spec, an issue with its own PR, or work without an issue): call the Skill tool with "change-review", giving the tracker doc's **base ref**, freshly fetched, as the fixed point so it covers the whole branch and not just this session's commits. When there is no base ref to compare with, because you work on the base branch itself or the repo has no tracker, use the commit you started from. Without an issue, the agreed plan is the spec to review against. Commit any fixes inside **Owned scope** on top.
 
 6. **Deliver and close out.** Run the **Lease re-check** again, push the branch (`git push -u origin <branch>`) on GitHub, then follow the matching case:
    - **Slice ticket**: make sure the **Draft PR** for the spec exists, then close the ticket (Tier 1). Leave the PR in Draft and the spec open.
