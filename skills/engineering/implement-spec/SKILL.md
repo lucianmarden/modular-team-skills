@@ -18,7 +18,7 @@ Delegate all hands-on work, including debugging, to subagents, each started with
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the **Module spec**, parent **Feature spec** contracts (`C-xx@vN`), tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
-**Implementer subagents** should be run in the background where possible for maximum concurrency.
+Run **implementer subagents** in parallel, in the background, each in its own git worktree. Setting that up is your job: an implementer sees only its own ticket, so it cannot know what else could run beside it. If the harness cannot run subagents in parallel, tell the user and work the frontier one ticket at a time.
 
 ## Steps
 
@@ -28,19 +28,25 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 3. **Create or check out the Module integration branch.** Run **Get the branch** for the spec (never work directly on the base branch). On GitHub, open the **Draft PR** after the first ticket merges in step 5.
 
-4. **Dispatch implementer subagents across the ready frontier.** Use a fresh **implementer subagent** (fresh context window) for each ready implementation ticket, each in its own worktree on its own branch (hold any closing `[module-acceptance]` ticket until step 7). When two ready tickets are likely to edit the same files, dispatch one and hold the other until it merges: they share one **Owned scope**, so worktrees only postpone the conflict. Each implementer subagent:
-   - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
+4. **Dispatch implementer subagents across the whole ready frontier.**
+   - **Pick the batch**: every ready implementation ticket (hold any closing `[module-acceptance]` ticket until step 7). Hold a ticket back only when the tickets or exploration notes point to a specific file that it and another ticket in the batch or in flight would both edit, because a worktree only postpones that conflict to the merge. Name the file when you hold one. Sharing a module is not a reason: every ticket here does.
+   - **Give each ticket its own worktree and branch.** Use the harness's own worktree isolation for subagents if it has one (in Claude Code, `isolation: "worktree"` on the Agent tool). Otherwise run `git worktree add <path outside the repo> -b <ticket-branch> <integration-branch>` yourself before dispatching, and tell the implementer to work only under that absolute path.
+   - **Dispatch the whole batch at once**, in a single message: one fresh **implementer subagent** (fresh context window) per ticket. Don't wait for one to finish before starting the next.
+
+   Each implementer subagent:
+   - before writing anything, confirms its new worktree is based on the integration branch, and resets onto it if not;
+   - installs dependencies the way the project does, because a new worktree holds only what git tracks;
    - calls the Skill tool twice, for "module-isolation" and "tdd", building the ticket strictly inside **Owned scope**;
    - if a `Consumed` or `Provided` **Interface contract** must change, files an `interface-change` issue via `module-isolation` without touching external modules and returns `PARKED_ON_ICR: <icr-ref>`;
    - otherwise merges the integration branch tip into its own branch, verifies changed/untracked paths stay within **Owned scope** / **Shared scope policy**, and reports done.
 
-5. **Enforce the scope gate on merge and close by tier.** Once an **implementer subagent** completes, merge its work to the **Module integration branch** with a **merger subagent** (fresh context window). Before merging, the merger subagent checks `git diff --name-only --merge-base <integration-branch> <ticket-branch>` against **Owned scope** and **Shared scope policy**, rejecting the branch if any file violates module isolation. On a clean merge, push the branch (on GitHub, making sure the **Draft PR** is open), then:
+5. **Enforce the scope gate on merge and close by tier.** Once an **implementer subagent** completes, merge its work to the **Module integration branch** with a **merger subagent** (fresh context window). Merge one ticket at a time, because they all land on the same branch, while the other implementers keep running. Before merging, the merger subagent checks `git diff --name-only --merge-base <integration-branch> <ticket-branch>` against **Owned scope** and **Shared scope policy**, rejecting the branch if any file violates module isolation. On a clean merge, push the branch (on GitHub, making sure the **Draft PR** is open), then:
    - If the merged child is labelled `contract-impl` or `bug`, it is Tier 2: comment the landing commit, add its own `Closes #<n>` line to the module PR body (locally, its `Landed on:` line), and leave it **open**. It has now **landed**, so schedule any ticket in this module that was waiting for it.
    - Otherwise close the slice ticket (Tier 1) so native `blocked-by` edges unblock dependent tickets live.
 
    If an implementer returned `PARKED_ON_ICR`, mark that ticket `parked`: keep your lease on it, confirm the ICR is recorded as its blocker, and leave dependents unscheduled.
 
-6. **Advance the frontier and refresh sub-issues.** As merges unlock new tickets on the **frontier**, dispatch fresh **implementer subagents** until no ready implementation tickets remain. Before moving to step 7, re-query the spec's sub-issues so any `contract-impl` or `bug` attached mid-run is picked up onto the frontier rather than missed.
+6. **Advance the frontier and refresh sub-issues.** After each merge, dispatch every ticket it unlocked or released from a hold, as in step 4, without waiting for the rest of the batch. Continue until no ready implementation tickets remain and no implementer is running. Before moving to step 7, re-query the spec's sub-issues so any `contract-impl` or `bug` attached mid-run is picked up onto the frontier rather than missed.
 
 7. **Module-level verification and code review.**
    - **If one or more tickets are `parked`**: keep them and the spec open with your lease intact and the PR in Draft, and report every `parked` ticket alongside its blocking ICR reference. Leave the review until they land, because it runs once per PR. Stop here.
@@ -48,4 +54,4 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 8. **Close out (when zero tickets are `parked`).** Run the **Lease re-check** and push the final branch. On GitHub, call the Skill tool with "pr" to rewrite the PR body (one `Closes #<n>` line for the spec and for every landed Tier 2 child), comment the `/test-module` and `change-review` reports on the PR, run the **Ready gate**, mark the PR ready, and close any `[module-acceptance]` ticket last. If the gate finds a newly attached child, go back to step 6. In local `.scratch/` mode, run the **Ready gate**, then **Merge and close**. For custom trackers, follow `docs/agents/issue-tracker.md`.
 
-9. **Clean up** all **implementer subagent** worktrees.
+9. **Clean up** all **implementer subagent** worktrees with `git worktree remove <path>`. If git refuses because one has uncommitted changes, leave it and report its path to the user instead of forcing: that work exists nowhere else.

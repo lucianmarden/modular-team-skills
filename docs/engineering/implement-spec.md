@@ -20,13 +20,13 @@ You invoke this by typing `/implement-spec`, and the agent won't reach for it on
 
 - **An issue tracker.** The skill reads the tickets from, and resolves them on, the tracker [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured. If none has been configured, it stops and tells you to run that first rather than guessing.
 - **Tickets with blocking edges**, as [to-tickets](https://aihero.dev/skills-to-tickets) writes them. Without edges the graph is flat and every ticket starts at once.
-- **A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) that runs subagents in the background and gives each one a git worktree.** The skill exists to run tickets at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`.
+- **A [harness](https://www.aihero.dev/ai-coding-dictionary/harness) that runs subagents in the background.** The skill exists to run tickets at the same time, so on a harness that runs subagents one at a time, it is only a slower `implement`. The harness does not need worktree support of its own: where it has none, the orchestrator creates the worktrees with `git worktree add`.
 
 ## The integration branch
 
 Everything lands on one branch. Each implementer:
 
-1. confirms its worktree is based on the integration branch before it starts,
+1. confirms its worktree is based on the integration branch and installs dependencies before it starts,
 2. builds its ticket inside the module's owned scope with [module-isolation](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/module-isolation.md) and [tdd](https://aihero.dev/skills-tdd) (parking the ticket on an `interface-change` issue rather than touching peer modules if a contract must change),
 3. merges the integration branch tip into its own branch before reporting done, where the merger checks that no file escaped the owned scope, and once all tickets land with zero parked items, the orchestrator runs [test-module](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/test-module.md) before [change-review](https://github.com/lucianmarden/modular-team-skills/blob/main/docs/engineering/change-review.md).
 
@@ -52,9 +52,21 @@ Both happen when `change-review` runs anywhere other than the one point the skil
 
 It does now, though it didn't at first. Users running the in-progress version noticed that "the implementer subagents don't inherit the /tdd directive", so red-green stopped as soon as they scaled up from one ticket to a whole spec. Each implementer now builds its ticket with `tdd`. There is still no step where you agree seams interactively, as there is in an `implement` session, so name the seams in the spec or the tickets if you want them pinned.
 
+**My tickets still run one after another. Why?**
+
+Check these in order:
+
+| Cause | What to do |
+| --- | --- |
+| The blocking edges form a chain, so only one ticket is ever ready | Remove any edge that isn't a real dependency, or accept that this spec has no parallel work in it |
+| The orchestrator held a ticket back because it would edit the same file as another | It names the file when it does this. If the guess is wrong, tell it to dispatch the ticket |
+| The harness cannot run subagents in parallel | The skill tells you so and works one ticket at a time |
+
+If none of these applies, tell the orchestrator to dispatch the whole ready frontier. Earlier versions asked for a worktree per ticket without saying who creates it or that the batch starts together, which left room to work through the tickets one by one.
+
 **Two implementers running in parallel collided on the same file, or picked different names for the same thing.**
 
-Worktrees don't remove collisions; they postpone them to merge time. A blocking edge written from ticket text is a guess about which files each ticket will touch, and two tickets on "different parts of the codebase" still share a message catalogue, a config registry, or a type. Each implementer sees only its own ticket and the shared notes, never the other's work in progress, so one user's web and mobile tickets added the same string as `blockedSince` and `blockedOn`. The orchestrator holds back a ready ticket that is likely to edit the same files as one already running, but that is a judgement made from the ticket text. When you know two frontier tickets touch one shared file, either add a blocking edge between them so they run one after the other, or have the exploration notes fix the exact names each ticket adds.
+Worktrees don't remove collisions; they postpone them to merge time. A blocking edge written from ticket text is a guess about which files each ticket will touch, and two tickets on "different parts of the codebase" still share a message catalogue, a config registry, or a type. Each implementer sees only its own ticket and the shared notes, never the other's work in progress, so one user's web and mobile tickets added the same string as `blockedSince` and `blockedOn`. The orchestrator holds back a ready ticket only when the tickets or exploration notes point to a specific file that two of them would edit, so an overlap nobody wrote down gets through. When you know two frontier tickets touch one shared file, either add a blocking edge between them so they run one after the other, or have the exploration notes fix the exact names each ticket adds.
 
 **Blocked tickets never start, even after their blocker has merged.**
 
@@ -71,6 +83,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 ## It's working if
 
 - Several implementers are running at once whenever the graph allows, not one after another.
+- `git worktree list`, run mid-way, shows a separate worktree for each ticket in progress.
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
