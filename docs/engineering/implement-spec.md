@@ -81,6 +81,10 @@ No. People ask because the skills now reach into implementation: "is Sandcastle 
 
 A worktree holds only what git tracks. Tests that read gitignored fixtures, local databases, or credentials can silently skip there. For a ticket whose verification depends on untracked material, tell the orchestrator to run it in the main checkout instead.
 
+**What happens to the worktrees and ticket branches afterwards?**
+
+Once every ticket has landed and the review is done, the skill removes each implementer's worktree and deletes its ticket branch, just before it closes out. The integration branch stays. It never forces either step: a worktree with uncommitted changes, or a branch with commits that did not land, is left in place and reported to you. A run that stops on a parked ticket skips the cleanup, so its worktrees and branches stay until a later run finishes the spec.
+
 ## It's working if
 
 - Several implementers are running at once whenever the graph allows, not one after another.
@@ -89,6 +93,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - The run ends on one Module integration branch with Tier 1 child slice tickets closed and, on a GitHub tracker, the module PR marked ready for review (`Closes #<module-spec>`).
+- After a finished run, `git worktree list` and `git branch` show no leftover ticket worktrees or branches, except any the skill reported to you.
 
 ## Where it fits
 
